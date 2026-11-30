@@ -1,0 +1,102 @@
+**1. Who we are**
+1.1 FighterBase is run by Steve Saunders, a sole trader trading as FighterBase, 109 Cavell Road, EN7 6JH. Email: steve@fighterbase.co.uk.
+1.2 "You" means the club: the person or business that signs the club up. You confirm that you're authorised to act for the club, and that you're using FighterBase for your business (a sole trader running a club counts as a business).
+
+**2. What you get**
+2.1 Software to run your club: timetable and bookings, members and attendance, payment tools on your own Stripe account, coaching tools, photos and marketing tools, kids and safeguarding tools where switched on, and a club page. The plan page lists what's included.
+2.2 Features still in testing are labelled "in testing". We may change or improve features. We won't take away a main feature you pay for without 30 days' notice.
+
+**3. Plans and prices**
+3.1 You pay a monthly fee by the number of members at your club:
+- up to 50 members: £39 a month;
+- 51 to 150 members: £69 a month;
+- 151 to 400 members: £99 a month;
+- over 400 members: by quote.
+3.2 Any club can join, from 1 member. There's no set-up fee and no minimum term.
+3.3 "Members at your club" means people with a current membership or pass at your club on FighterBase on your billing date.
+3.4 No VAT is added: FighterBase isn't VAT registered. If VAT starts to apply, section 6 applies.
+
+**4. Moving between bands**
+4.1 We count your members on each billing date.
+4.2 If you're over your band's limit on two billing dates in a row, your plan moves up to the next band from your next billing date. We'll email you at least 14 days before the higher price is taken.
+4.3 If you drop into a lower band, your plan moves down from your next billing date.
+
+**5. Paying us**
+5.1 We bill monthly in advance by card through Stripe, on the date you started.
+5.2 If a payment fails, we tell you and try again. If it's still unpaid after 14 days, we may limit the club's admin tools until it's paid. We never block your members' own data, their safety features, or your members' payments to you.
+
+**6. Price reviews**
+6.1 Your plan price is fixed for your first 12 months.
+6.2 After that, we review prices once a year, in April.
+6.3 We'll give you at least 30 days' notice by email of any increase, with the new price and the date it starts. If you don't want to continue at the new price, you can cancel before that date with no charge.
+6.4 Fees for any month you've already paid for don't change.
+6.5 If VAT or another tax starts to apply to our fees, we'll give you the same notice, and you can cancel in the same way.
+
+**7. Taking payments from your members**
+7.1 To take payments for memberships, passes, classes, PT and events through FighterBase, you open your own Stripe account through FighterBase and accept Stripe's terms (the Stripe Connected Account Agreement).
+7.2 **You are the seller.** Your members pay you, and the money goes into your Stripe account. It never passes through FighterBase's account, and we never hold it.
+7.3 Stripe charges its own fees, which you pay. You can see them in your Stripe Dashboard.
+
+**8. FighterBase's fee on member payments**
+8.1 FighterBase's fee is **1% of each payment a member makes to you through FighterBase**, by card or Direct Debit. Stripe takes it automatically when the member pays, on top of Stripe's own fees. You can see it in Money, Accounts, Take payments, and in your Stripe Dashboard.
+8.2 We don't charge it on payments your members make to you outside FighterBase (cash, bank transfer, other systems).
+8.3 If you refund a member, we refund our fee on the amount refunded.
+8.4 **When it starts:** if you joined before the date this version took effect (shown at the top), the fee starts no earlier than **30 days after we email you** and show the start date in the app. You can cancel before it starts at no cost. If you joined on or after that date, it applies from the start.
+8.5 We'll give you the same 30 days' notice, and the same right to cancel, before any change to the fee.
+8.6 You must not add our fee, or any other charge for paying by card, to your members' prices as a card surcharge. Surcharges on consumers' card payments are against the law. You're free to set your own prices.
+
+**9. Selling to your members**
+9.1 You set your prices, plans and membership terms. FighterBase shows your members what you set: key information next to the Join button, your seller details, your terms and the cancel button. You keep it accurate.
+9.2 Your members are consumers, so consumer law applies to you as the seller. That includes:
+- the information members must get before they join;
+- their 14-day right to cancel;
+- refunds;
+- from 1 January 2027, the subscription rules (reminders, easy cancelling and end-of-membership notices).
+
+FighterBase gives you tools for these, but the duties are yours.
+9.3 You'll have membership terms of your own. We give you a template to fill in and approve.
+9.4 Don't take a payment for anything that isn't in your key information, and don't show a price your checkout won't charge.
+
+**10. When a member cancels in their first 14 days**
+10.1 A member can cancel in the FighterBase app. That counts as telling you, and we pass it on straight away in Needs you.
+10.2 **You make the refund,** from your Stripe account, to the card or account they paid with. You must refund within 14 days of their cancelling, keeping only the fair amount for days or classes used that your key information sets out (and any joining-fee cost your key information said is non-refundable).
+10.3 FighterBase works out the amount and shows you a one-tap Refund, with reminders at day 7 and day 12.
+10.4 If you haven't refunded or marked it disputed (with a reason) by day 12, **you authorise FighterBase to make the refund from your Stripe account for you.**
+10.5 Refunds after the 14 days, disputes and chargebacks are between you and your member, under your own terms. You can make refunds from FighterBase.
+
+**11. Your members' data**
+11.1 For the data you keep about your members (registers, bookings, payments, coach notes, and kids and safeguarding records), **you are the controller and we are your processor.** The Club Data Processing Agreement (D06) forms part of these terms. You accept it before you add real members.
+11.2 Each member controls their own app data and chooses what to share with you. For a member's own account and training, FighterBase is the controller.
+11.3 You must have a lawful reason for what you record, and give your members your own privacy notice (we provide a template).
+
+**12. Keeping accounts secure**
+12.1 Everyone who helps run your club has their own sign-in, with only the role they need. Never share a password or a sign-in code.
+12.2 Turn on two-step sign-in for anyone who can see Accounts or members' details.
+12.3 Remove people who leave on the day they leave.
+12.4 If you think a sign-in has been misused, tell us straight away. We'll help you. As controller, you may have to report a data breach to the ICO within 72 hours.
+
+**13. Safeguarding and safety**
+13.1 You run your classes and are responsible for your members' safety.
+13.2 Under-18s can't use FighterBase until the kids tools are switched on for your club. When they are, you follow the safeguarding policy pack (D17), keep DBS checks current and name a safeguarding lead.
+13.3 We may switch off features if we believe a child is at risk, and report concerns where the law requires.
+
+**14. Acceptable use**
+14.1 No illegal use; no marketing messages without consent; no photos of people without their consent; no attempts to get round security.
+14.2 Your club's posts and messages follow the community rules in the member terms. We may remove content that breaks them.
+14.3 We may suspend a club that breaks these rules, with notice except in serious cases.
+
+**15. Cancelling your plan**
+15.1 Cancel any time in Club set-up. Your plan runs to the end of the month you've paid for; there's no minimum term.
+15.2 You can download your club's records first. After that we keep them for the times in our retention schedule (D16), then delete them, unless you ask us to delete them sooner or the law requires us to keep them.
+15.3 **Your members' memberships are with you, not us.** Cancelling FighterBase doesn't cancel them. Before you leave, tell your members how they'll pay you from then on, and stop or move any memberships running on your Stripe account.
+
+**16. Our responsibility**
+16.1 We provide FighterBase with reasonable care and skill and aim to keep it available, but we can't promise it will never be interrupted.
+16.2 Our total liability to you in any 12 months is limited to the greater of the fees you paid us in that time and £1,000. That doesn't apply to things the law doesn't let us limit, such as death or personal injury caused by our negligence, or fraud.
+16.3 We're not liable for loss of profit, or for your classes, coaching or decisions.
+
+**17. Changes to these terms**
+17.1 We'll give you 30 days' notice by email of changes that affect you. If you don't agree, you can cancel before they start.
+
+**18. Law**
+18.1 These terms are governed by the law of England and Wales.

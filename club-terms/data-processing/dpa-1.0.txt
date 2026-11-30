@@ -1,0 +1,309 @@
+# D06 Club data processing agreement
+
+Version 1.0, in force from 29 November 2026.
+
+| | |
+|---|---|
+| **Document** | D06, FighterBase club data processing agreement (UK GDPR Article 28) |
+| **Version** | 1.0, 20 November 2026 (first used for the Warrior Spirit test, then the soft launch) |
+| **Applies to** | UK edition (England first for the kids academy). Europe and US core editions need their own check before use. |
+
+**What this document is for.** Every club that uses FighterBase decides why and how its members' and juniors' records are used, so the club is the "controller" of those records and FighterBase only handles them on the club's behalf as its "processor". UK GDPR Article 28 says that arrangement must be set out in a written contract with set terms before FighterBase handles any club records ([UK GDPR Art 28](https://www.legislation.gov.uk/eur/2016/679/article/28)). This is that contract. It is written to be accepted by each club at onboarding (signed or click-accepted), alongside the FighterBase club terms in D14 Part D. It describes what FighterBase actually does today (prototype v273, 2 November 2026, test data only) and marks what is planned but not built. Nothing here may be used with real members' or children's data until the children's DPIA (D1) is finished and approved.
+
+**Fields.** `{Curly braces}` mark fields filled in for each club in the app. *Planned* marks something described here that is not yet built.
+
+---
+
+## Parties
+
+1. **The club (controller):** `{Club legal name}`, `{sole trader / partnership / company / unincorporated association / charity}`, `{company or charity number if any}`, of `{club address}`, ICO registration number `{club ICO registration number}` (the club enters this at onboarding; FighterBase does not issue or check it), contact for this agreement `{club owner name and email}`.
+2. **FighterBase (processor):** Steven Saunders, sole trader, trading as FighterBase, of 109 Cavell Road, EN7 6JH, ICO registration number `{added before the first real member joins}`, contact steve@fighterbase.co.uk. Person responsible for this agreement: Steve Saunders, founder. If FighterBase becomes a limited company, it takes over this agreement and FighterBase tells the club.
+
+## 1. Definitions
+
+- **Club records:** the personal data the club puts into FighterBase, or that FighterBase collects for the club, to run the club. Schedule 1 lists them.
+- **FighterBase platform data:** personal data FighterBase uses for its own purposes as a controller in its own right (clause 3). It is covered by FighterBase's own privacy notice (D07), not by this agreement.
+- **Safeguarding records:** the concern log, referrals, teens' worries, restricted-adult notes, the DBS register and the "removed from working with children" record.
+- **Junior:** anyone under 18 whose date of birth the club has confirmed. **Under-14 profile:** a junior held inside a parent's account with no login of their own. **Teen login:** a 14 to 17-year-old's own login linked to a confirmed parent.
+- **Sub-processor:** another business FighterBase uses to process club records (Schedule 3).
+- **Data protection law:** UK GDPR, the Data Protection Act 2018, the Privacy and Electronic Communications Regulations 2003 (PECR) and the Data (Use and Access) Act 2025 changes to them.
+- **Personal data breach, controller, processor, data subject, processing:** as in UK GDPR.
+
+## 2. What this agreement covers
+
+2.1 **Subject matter.** FighterBase provides the club platform: timetable, bookings, attendance and the kids register, memberships and payment records, leads, gradings and skills, coach notes and the coach Share button, the injury book and head-injury return-to-play tracker, juniors' health and emergency details, family links and club-confirmed dates of birth, collection lists, the safeguarding area (concern log, DBS register, 3-days-in-30 counter), the photo library and consents, club messages and marketing posts. To do that it stores, organises, displays, sends, backs up, exports and deletes club records for the club.
+
+2.2 **Children.** Club records include records about children aged about 4 to 17 (the pilot's kids classes start at 7). Children's records need extra care: the club must have finished its own DPIA for kids features (FighterBase supplies a template, D3) and its legitimate interests assessment for juniors' routine records (D4) before entering any real child's data. FighterBase builds the platform to the children's "higher protection matters" in UK GDPR Article 25(1A), in force since 5 February 2026 ([legislation.gov.uk s.81 DUAA](https://www.legislation.gov.uk/ukpga/2025/18/section/81/data.htm)).
+
+2.3 **Special category and other sensitive data.** Club records include:
+- **health data:** juniors' conditions, medicines, what helps, additional needs, injury book entries, possible-concussion records and symptom-free confirmations, and adult members' injury records;
+- **photos and video** of members and juniors (not biometric data, because FighterBase never uses face recognition: clause 6.6);
+- **safeguarding records**, which may include health data and information about alleged offences;
+- **DBS records** for coaches and helpers: check level, issue date, certificate reference number, Update Service status and last check, role and the club's decision. FighterBase never stores a certificate, a scan or any certificate content. Whether these records are criminal offence data under Article 10 is not settled; both parties treat them as if they are, with access limited as in Schedule 1 (review open point O12).
+
+2.4 **Duration.** This agreement lasts while the club uses FighterBase and until clause 12 (end of the service) is complete.
+
+2.5 **Order of precedence.** If this agreement and the FighterBase club terms conflict about personal data, this agreement wins.
+
+## 3. Who is controller of what
+
+3.1 **The club is controller of club records** and decides why and how they are used. The club is responsible for having a lawful basis for each kind of record, for its privacy notice to members and parents (FighterBase supplies an auto-filled template, D08), for paying the ICO data protection fee and for answering requests and complaints about club records.
+
+3.2 **FighterBase is processor of club records** and acts only on the club's documented instructions (clause 4).
+
+3.3 **FighterBase is controller in its own right** for FighterBase platform data, which includes:
+- sign-in accounts and passwords, two-step sign-in, security and access logs;
+- support requests to FighterBase;
+- FighterBase's own marketing and member subscriptions (Plus and Pro);
+- an adult member's own training, food, weight, goals, fight record, progress photos, crews and partner chat, health import and other personal app data, unless and until the member chooses to share some of it with the club;
+- online safety work FighterBase must do under the Online Safety Act 2023: reports, moderation decisions, takedowns, reports of child sexual abuse material to the National Crime Agency, complaints and appeals to FighterBase;
+- concerns sent through the outside route (a concern about the club's safeguarding lead or owner goes to the governing body and FighterBase, not the club);
+- the parent-phone attendance prompt ("Did {child} go?"), which FighterBase designs and runs on the parent's phone. FighterBase is controller of that feature; the attendance answer it produces becomes part of the club's register, which FighterBase processes for the club. Whether this needs a joint-controller arrangement under Article 26 is an open question (review L2; [UK GDPR Art 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
+
+3.4 **Data a member shares with the club.** An adult member's own app data stays FighterBase platform data unless the member switches on sharing with the club (for example attendance totals, a progress chart or a weight trend). What the member shares is then shown to the club and the club uses it as controller for coaching; FighterBase processes that shared view for the club. The member can switch sharing off at any time, and the club then loses the view.
+
+3.5 **Content FighterBase may moderate.** Club posts, club messages and coach notes are "user content" under the Online Safety Act because, from FighterBase's position, clubs and coaches are users of the service ([Bratby Law](https://bratby.law/does-the-online-safety-act-apply/)). FighterBase therefore reviews reports about club content and may remove it as a controller acting under its own legal duties (D14 Part A, section 7). That is not processing on the club's instructions. FighterBase tells the club when it removes club content, unless telling the club could put a child at risk or prejudice a report to the police or the National Crime Agency.
+
+## 4. Instructions
+
+4.1 **Documented instructions.** The club's instructions are: this agreement; the FighterBase club terms; the settings the club chooses in FighterBase; and the actions the club's authorised users take in the app (for example adding a junior, confirming a date of birth, recording an injury, sending a message). Any other instruction must be in writing (email is fine) from the club's named contact.
+
+4.2 **FighterBase will:**
+- process club records only on those instructions, including for any transfer outside the UK (clause 10), unless the law requires otherwise, in which case it tells the club first unless the law forbids that;
+- tell the club straight away if it thinks an instruction breaks data protection law (Article 28(3), last paragraph);
+- never use club records for its own purposes, never sell them, never use them for advertising, and never use any junior's data for FighterBase's own analytics, product insights, AI training or marketing ([ICO, Using children's information](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/using-childrens-information-a-guide/)).
+
+4.3 **Built-in protections the club cannot switch off.** Some protections are part of the service itself, applied on FighterBase's server, with no club override. Asking FighterBase to remove them is outside the service, not an instruction FighterBase must follow:
+- crews chat, starting or joining a crew, and partner chat open only once the club has confirmed a member's date of birth and they are 18 or over, with no owner override (the other adult tools, such as weight, food targets, the sparring tracker, AI, health import and insights, use the date of birth given at sign-up: Steve, 2 Nov 2026);
+- no private messages between any adult and any under-18, or between under-18s; messages about under-14s go to confirmed parents only; 14 and 15: to the parent with a copy to the teen; 16 and 17: to the teen with the parent copied;
+- only coaches with a valid check in the DBS register can share notes with families; quiet hours 21:00 to 07:00 for those notes;
+- no weight, food-target, sparring-tracker, insights, AI or health-import tools for anyone under 18;
+- safeguarding, injury and consent records are add-only: nobody, the owner included, can edit, delete or hide an entry; corrections are new entries; every change and view is logged (handbook rule 22);
+- a concern that names the safeguarding lead goes to the deputy only, and to FighterBase only if it names both the lead and the deputy or the club has neither (Steve, 2 Nov 2026);
+- the outside route for concerns about the lead or owner;
+- the hard block in the DBS register when a check is expired or missing, and the 3-days-in-30 counter;
+- no health details in any notification, email or text;
+- the offer-ending and renewal reminders (handbook rule 19).
+
+## 5. Confidentiality
+
+5.1 FighterBase makes sure that everyone it authorises to process club records is bound by confidentiality (a contract term or a legal duty). Today that is Steve Saunders only. Any future employee or contractor signs a confidentiality undertaking before access.
+
+5.2 FighterBase staff look at club records only to: give support the club asks for; keep the service secure; investigate a breach; carry out online safety work (clause 3.5); or meet a legal duty. Safeguarding and DBS records are opened only at the club's written request or where the law requires, and every opening is logged and visible to the club's safeguarding lead. *(Logging of FighterBase staff access is planned for the real database; the prototype logs club users' views of the concern log.)*
+
+## 6. Security
+
+6.1 FighterBase takes the technical and organisational measures in Schedule 2, appropriate to the risk of children's, health and safeguarding data ([UK GDPR Art 32](https://www.legislation.gov.uk/eur/2016/679/article/32)). FighterBase may improve them but will not reduce the overall level of protection.
+
+6.2 **Honest status.** The prototype keeps test-site data on the device and runs a development database with made-up data only. Several Schedule 2 measures are planned for the real database go-live and must be in place, and tested, before any club enters real data. Schedule 2 marks each one.
+
+6.3 **The club's own security duties.** The club must: give access only to people who need it, with the right role; switch on two-step sign-in for admin and coach accounts *(mandatory two-step sign-in is planned)*; remove leavers promptly; not share logins; keep shared gym tablets signed out when unattended; keep its own exports safe and encrypted; and never upload a DBS certificate or any certificate content.
+
+6.4 **Photos.** FighterBase saves every photo again at a smaller size on upload, which drops location and other hidden details *(done, since v262)*, serves photos of children only through access-checked, short-lived links *(planned)*, and never puts a child's name with an image in a post. Photos of people are blocked from posts until consent is recorded (built, v262). Blurring never counts as consent (v280).
+
+6.5 **Children's data in logs.** No children's data or health data goes into error logs, analytics or notification text. There are no third-party analytics, advertising or tracking tools on any junior or teen screen.
+
+6.6 **No face recognition.** FighterBase never uses face recognition, AI auto-tagging, or AI alteration of children's images, and never trains AI on club photos (Steve's decision, 1 Nov 2026).
+
+## 7. Sub-processors
+
+7.1 **General permission.** The club gives general written permission for FighterBase to use the sub-processors in Schedule 3.
+
+7.2 **Same terms down the chain.** FighterBase puts each sub-processor under a written contract with data protection terms no less protective than this agreement ([UK GDPR Art 28(4)](https://www.legislation.gov.uk/eur/2016/679/article/28)) and stays responsible to the club for what they do.
+
+7.3 **Change notice.** FighterBase gives the club at least **30 days' notice** of any new or replacement sub-processor, by email to the club's named contact and as a notice in the club app, saying who it is, what it does and where it processes data.
+
+7.4 **Objection.** The club may object on reasonable data protection grounds within those 30 days. FighterBase will then try to find a solution (for example not using that supplier for the club's records). If none is found, the club may end the service with no exit charge, export its records first (clause 12), and receive a pro-rata refund of any fees paid in advance.
+
+7.5 **Emergencies.** If a sub-processor must be replaced urgently to protect security or keep the service running, FighterBase may do so first and give notice as soon as it can, with the same right to object.
+
+## 8. Personal data breaches
+
+8.1 **Notice to the club.** FighterBase tells the club about any personal data breach affecting club records **without undue delay and in any case within 24 hours** of becoming aware of it, so that the club can decide whether to report it to the ICO within its own 72 hours ([UK GDPR Art 33](https://www.legislation.gov.uk/eur/2016/679/article/33)). Where a breach involves juniors' records, health details, safeguarding records or DBS records, FighterBase also tries to phone the club's named contact and its safeguarding lead as soon as it knows.
+
+8.2 **First notice contents.** FighterBase does not wait for the full picture. The first notice says, as far as known: what happened and when; which kinds of record and roughly how many people (and how many juniors); likely consequences; what FighterBase has done and will do; and a contact. FighterBase sends updates as it learns more, at least every 24 hours until the incident is contained.
+
+8.3 **Help.** FighterBase helps the club with its ICO report and with telling affected people where Article 34 requires it, supplies the facts it holds, and keeps a record of the breach and what was done. FighterBase never contacts the club's members or parents about a breach of club records without the club's agreement, unless the law requires it or the club cannot be reached and a delay would put a child at risk.
+
+8.4 **Playbook.** These times are built into FighterBase's breach response playbook (D20, draft v1).
+
+## 9. Helping the club
+
+9.1 **Requests from people (rights requests).** FighterBase gives the club tools to answer access, correction, deletion, objection and portability requests about club records:
+- parents and adults: parents download the family's records and ask for a correction or deletion, listed for the club under "Requests about records" with the one-month reminder (built, v270); member "Delete everything" built;
+- teens: "See my data", "Ask for a correction" and "Ask for something to be deleted" in the teen view, which reach the club marked "reply within a month" (built, v267), and "Make a complaint" (built, v273);
+- the club can export one junior's records for a subject access request, without safeguarding concerns (which the lead decides on), with a reminder to seek a teen's view and redact before giving a teen's records to a parent (built, v270; review 11.3). Safeguarding records are never included in self-service downloads.
+
+If a request about club records reaches FighterBase, FighterBase passes it to the club within **2 working days** and does not answer it itself unless the club asks. The club must reply within one month ([UK GDPR Art 12](https://www.legislation.gov.uk/eur/2016/679/article/12); the "stop the clock" rules in Article 12A apply from 5 February 2026, per [GovernanceDocs](https://governancedocs.com/data-use-and-access-act-2025/)).
+
+9.2 **Security, breaches, DPIAs and the ICO.** FighterBase helps the club meet its duties under Articles 32 to 36, taking into account what FighterBase knows: it supplies the club DPIA template (D3), the legitimate interests template (D4), the "FighterBase safeguarding risk assessment pack" (D18), a description of the platform's security, and answers to reasonable questions. If the club's DPIA shows a high risk it cannot reduce, FighterBase helps it prepare for consulting the ICO.
+
+9.3 **Complaints.** FighterBase supplies the club complaints procedure template (D15 Part B) and the in-app complaint form. Data protection complaints about club records are the club's to answer.
+
+9.4 **Cost.** This help is free where it uses the tools in the app. FighterBase may charge a reasonable fee, agreed in advance, for large one-off work the club asks for, except where the work is needed because of FighterBase's own breach.
+
+## 10. International transfers
+
+10.1 **Position.** FighterBase's aim is that club records are stored in the UK or the European Economic Area (EEA). The EEA is covered by UK adequacy regulations, so storage there is not a restricted transfer. Today the development database is in Paris (EU). The live database region is shown in Schedule 3.
+
+10.2 **Access from outside the UK and EEA.** Some suppliers may access data from the United States (for example for support or delivery). FighterBase relies on the UK-US data bridge only where the supplier is certified to the EU-US Data Privacy Framework with the UK Extension; otherwise it uses the ICO's International Data Transfer Agreement or the Addendum to the EU standard contractual clauses, with a transfer risk assessment ([Pinsent Masons](https://pinsentmasons.com/out-law/news/uk-us-data-bridge-take-effect-12-october)). Health data is marked as sensitive in any US transfer paperwork, because the bridge's "sensitive data" definition is narrower than UK special category data (same source).
+
+10.3 **Transfer map.** Schedule 3 shows each supplier's location as far as known. The full transfer map and any transfer contracts and risk assessments are in D19 (supplier and international transfer map, draft). The new "data protection test" for transfers in force since 5 February 2026 ([GovernanceDocs](https://governancedocs.com/data-use-and-access-act-2025/)) was not read in full in the review; it is checked before the full launch (review L14).
+
+10.4 FighterBase will not move club records to a new country outside the UK and EEA without giving notice under clause 7.3.
+
+## 11. Audits and information
+
+11.1 FighterBase makes available the information the club reasonably needs to show that both parties meet Article 28, including: this agreement and Schedules; a security summary; the sub-processor list; summaries of penetration tests once done (a test before the kids launch is planned, review 12.8); and records of breaches affecting the club.
+
+11.2 **Questionnaire.** FighterBase answers one reasonable written security and data protection questionnaire a year, within 30 days.
+
+11.3 **Audit.** The club, or an independent auditor bound by confidentiality, may audit FighterBase's processing of the club's records with at least 30 days' written notice, no more than once a year, unless after a breach affecting the club or at a regulator's request. Audits must not disrupt the service or expose other clubs' data. The club pays its own audit costs unless the audit finds a material breach by FighterBase.
+
+## 12. End of the service: return, hand-over and deletion
+
+12.1 **Export first.** At any time, and in the 60 days after the club ends the service (the **export window**), the club can download its records in a readable file. *(Built: the per-junior export and the parents' family download (v270), and "Keep a copy of your records" (v281): a one-tap download for the owner or the safeguarding lead of members, the injury book, kids and families, the DBS register, photo consents and requests, takedowns and club document names and dates, with concerns and children's health details only in the lead's copy, and a monthly reminder on the Overview for the owner and lead. The full end-of-service export is still planned: handbook rule 22 and section 10 item 12.)*
+
+12.2 **Safeguarding concerns are kept, not deleted with the club.** Concern records (including allegations about adults, teens' worries, their entries, referrals and view log) must outlive a club's subscription because they are kept until the child's 25th birthday, and allegations about adults until normal pension age or 10 years, whichever is longer. The club can lengthen these periods but never shorten them; the database refuses a shorter setting (Steve, 2 Nov 2026; [Motorsport UK](https://www.motorsportuk.org/wp-content/uploads/2020/11/2020-11-24-retention-of-safeguarding-records-policy.pdf); NSPCC's October 2026 guidance still to be checked, review O3). At the end of the service, or if the club deletes its account:
+- concerns stay on FighterBase, locked, with no club access, until their retention date. They are not deleted with the club;
+- the club's safeguarding lead can download an encrypted copy, and/or tell FighterBase in writing to send a copy to the club's governing body `{governing body}` or to a successor club;
+- if the club has closed or cannot be reached, FighterBase can send a copy to the club's governing body by encrypted export, with a record of who received it (D16 section 4);
+- after the retention date, a concern is deleted only through the two-person route: the lead or deputy asks and a different FighterBase moderator confirms, or, where the club no longer exists, one moderator asks and another confirms. A record with no names or text is kept (D16 section 7);
+- every other club record, including the DBS register and restricted-adult flags, is deleted with the club under clause 12.4, so the club must take its copy in the export window (clause 12.1).
+
+12.3 **Other records with legal holds.** Injury book and accident records and kids registers are kept by default until the child's 21st birthday plus a buffer, and at least 3 years for adults ([Limitation Act s.11](https://www.legislation.gov.uk/ukpga/1980/58/section/11), [s.28](https://www.legislation.gov.uk/ukpga/1980/58/section/28)). The club must take its copy in the export window; FighterBase points this out in the closing steps. Records under a legal hold (a claim or a safeguarding inquiry) are not deleted while the hold lasts.
+
+12.4 **Deletion.** After the export window and once clause 12.2 is satisfied, FighterBase deletes the club's records from the live database within 30 days, unless the law requires FighterBase to keep something. Backups expire on their normal cycle: host backups within 7 days; FighterBase's independent encrypted copy (Cloudflare R2) is kept daily for 30 days, weekly to 6 months and monthly to a year, so the last copies expire about 12 months after deletion. Until then backup copies are put beyond use: they are not restored or read except to recover from a disaster, and anything restored is deleted again (handbook rule 22).
+
+12.5 **Certificate.** FighterBase gives the club a written certificate listing what was exported, what was handed over and to whom, what was deleted and when, and when the last backups expire *(the "close club account" workflow and certificate are planned, review 11.9)*.
+
+12.6 **Members' own data is not deleted with the club.** Adult members' own app data (clause 3.3) stays with the member, who can link to another club or keep using FighterBase without one. Family accounts stay with the parent. The link to the closing club ends.
+
+## 13. Liability
+
+13.1 **Approach.** Each party is responsible for its own compliance with data protection law. The limits below apply only between the club and FighterBase. They do not limit anyone's right to compensation under [UK GDPR Article 82](https://www.legislation.gov.uk/eur/2016/679/article/82), or the ICO's powers.
+
+13.2 **General cap.** Each party's total liability to the other under this agreement and the FighterBase club terms in any 12 months is capped at the greater of £1,000 and the fees the club paid FighterBase in the 12 months before the claim. A fixed sum is needed because many clubs will pay nothing (Club Start is free).
+
+13.3 **Data protection cap.** For breach of this agreement, a separate, higher cap applies: the greater of £5,000 and two times the fees paid in the previous 12 months.
+
+13.4 **No cap and no exclusion for:** death or personal injury caused by negligence; fraud or fraudulent misrepresentation; or anything else the law does not allow to be limited. Liability for death or personal injury caused by negligence cannot be excluded or restricted by a contract term between businesses ([Unfair Contract Terms Act 1977 s.2(1)](https://www.legislation.gov.uk/ukpga/1977/50/section/2)). Other limits in business standard terms must be reasonable ([UCTA s.11](https://www.legislation.gov.uk/ukpga/1977/50/section/11)).
+
+13.5 **Not FighterBase's responsibility.** FighterBase is not liable for loss caused by the club's own decisions as controller, for example what it records, who it gives access to, what it posts or sends, or the club's safeguarding, medical, coaching and health and safety decisions. FighterBase keeps records and gives prompts; it does not give legal, medical or safeguarding advice and is not a reporting route to the police or children's services (D14 Part D).
+
+## 14. General
+
+14.1 **Changes.** FighterBase may update this agreement to reflect a change in the law, regulator guidance or the service, giving 30 days' notice. If a change reduces the protection of club records, the club may end the service as in clause 7.4.
+
+14.2 **Records of processing.** FighterBase keeps a record of the processing it carries out for clubs ([UK GDPR Art 30(2)](https://www.legislation.gov.uk/eur/2016/679/article/30)).
+
+14.3 **Data protection officer.** FighterBase has not appointed a data protection officer. It reviews whether one is needed before the full launch, and at least once a year after that.
+
+14.4 **Law.** This agreement is governed by the law of England and Wales, and the courts of England and Wales decide disputes. Clubs in Scotland and Northern Ireland are not yet in scope for the kids academy (review S20).
+
+14.5 **Signature or acceptance.** Accepted by the club in the app, before any real member is added, by ticking "I agree to the FighterBase club terms (version 1.0), including the club data processing agreement." FighterBase records who ticked, their role, the date and time, the version and the text's fingerprint.
+
+---
+
+## Schedule 1: Description of the processing
+
+| Item | Description |
+|---|---|
+| **Nature of processing** | Hosting, storing, organising, displaying to authorised club users, sending messages and in-app notices, calculating (ratios, return-to-play dates, the 3-days-in-30 counter, retention dates), backing up, exporting, transferring on instruction and deleting |
+| **Purpose** | Letting the club run its classes and memberships, keep its members and juniors safe, keep the records it needs (attendance, injuries, health and emergency details, safeguarding, DBS), communicate with members and families, and market its own classes |
+| **Duration** | The term of this agreement plus the end-of-service steps in clause 12 |
+
+### Categories of people
+
+- Adult members, trial members and leads (people who enquire, including through the club's public page).
+- Parents and guardians, including second guardians and restricted adults.
+- Juniors: under-14 profiles (no login), 14 and 15 teen logins, 16 and 17 teen logins.
+- Authorised collectors and second emergency contacts named by parents.
+- Club owners, coaches, assistants and helpers (DBS register, teaching records, PT hours).
+- People named in safeguarding concerns or incident reports, and witnesses.
+- People in photos the club uploads.
+
+### Categories of club records
+
+| Record | Contents (as built or planned) | Who in the club can see it |
+|---|---|---|
+| Member and junior profile | Name, club-confirmed date of birth and which document was checked (never a copy of the document), class group, membership, guardians and payer. Under-14s: nothing else (no school, address, email, phone or photo on the profile) | Owner, admins, coaches |
+| Family links | Parent or guardian links, club confirmation (who and when), the payer, "other carer (view only)" | Owner, admins, safeguarding lead |
+| Restricted adult | Restriction type (no access or view only) and a private note. A restricted parent gets no parents' notices but can still raise a concern | Safeguarding lead and deputy only; coaches see only "check with the lead before releasing" |
+| Bookings, attendance, kids register | Bookings, attendance marks with source (coach, parent tap, automatic) and time, sign-out (who collected, when), "not collected" steps, adults on duty | Owner, admins, coaches |
+| Collection list | Authorised collectors' names, "may walk home alone" | Coaches on the register; parents |
+| Gradings, skills, badges | Grades and certificates, coach-ticked skills, effort and milestone badges | Coaches; the family |
+| Coach notes and shared notes | Private coach notes; notes and "well done" messages shared to families, with recipients and time | Writing coach; safeguarding lead sees every shared note |
+| Health and emergency details (juniors) | Conditions (asthma, epilepsy, severe allergy, diabetes, heart, other), where medicine is kept, what helps and additional needs, second emergency contact, emergency-treatment consent, explicit-consent tick, signature name, date, yearly re-confirmation | Coaches running the session see a short alert; full details for the safeguarding lead and deputy only |
+| Injury book (everyone) | Date, time, session, body part, what happened (facts only), first aid, witness, straight to hospital, parent told; add-only notes | Owner, admins, coaches who record; the member or parent sees their own |
+| Head-injury return to play | Possible-concussion record, removal, 999 warning signs checked, NHS 111 or healthcare check, symptom-free confirmations by the member or parent, return dates | As above |
+| Safeguarding records | Concerns (who raised it, child, people involved, category, word-for-word account, actions, referrals with references, LADO consultation), teens' worries, concern-log view log | Safeguarding lead and deputy only; never the owner unless explicitly granted. A concern that names the lead goes to the deputy only, and to FighterBase only if it names both or the club has neither. Nobody named in a concern sees it |
+| DBS and training register | Role, check level (including AccessNI and PVG), issue date, certificate reference number (shown in full to the lead only), Update Service and last check, decision, safeguarding and first-aid training expiry, days worked with children, "removed from working with children" | Owner, admins, the safeguarding lead and deputy, and the person it is about; the full certificate reference number to the lead only; coaches see only whether a check is valid (Steve, 2 Nov 2026) |
+| Photos and consents | Club photo library, who is in each photo, consent status per person; for juniors (v270, v280): consent per use (club records, members inside the app, club social media and website, press, paid adverts, video, professional photographers at events, livestreams; AI editing is never offered for children), the child's own yes or no under 16, the teen's own choices at 16 and 17, the do-not-photograph flag, "Ask the parent" requests, the coach's "only in the background and can't be recognised" and "cropped out" ticks with name and time, withdrawals and the "Photos to take down" list with its 2-week "remove by" date | Owner, admins, authorised uploaders; club page pictures showing a child: owner and admins only, not coaches or trainers (Steve, 2 Nov 2026); coaches see only a "No photos" chip on the register |
+| Junior events | Events opened to juniors (age range, rules, kit, deadline, event safeguarding officer, photography statement, travel, club-transport driver); per entry: the child's age on the day, how they travel and with whom, the parent's consent and any one-to-one lift agreement, result and weight category (never the child's weight: Steve, 2 Nov 2026; built v280) | Owner, admins, coaches; results private to the family, never charted |
+| Payments and accounts | Plans, prices, joining fees, payment status and history, discounts, payer. Card details are held by the payment provider, never by FighterBase | Owner and permitted admins |
+| Messages and marketing | Club messages to members and parents, send log, news-and-offers opt-in per member, campaigns and posts | Owner, admins, coaches with permission |
+| Leads | Enquiry and free-trial details (for a child: the parent's details and the child's first name and age) | Owner, admins |
+| Teens' and parents' requests | "See my data", correction and deletion requests, status (v267, v270) | Owner, admins; safeguarding lead |
+| Retention settings and legal holds | The club's retention period per record type, the review list and "Keep (legal hold)" entries (v270) | Owner, admins |
+
+### Retention defaults (club-adjustable, except that concern and allegation periods can only be lengthened; full schedule, legal holds and deletion method in D16)
+
+| Record | Default |
+|---|---|
+| Injury book and accident records | At least 3 years for adults; for juniors until the 22nd birthday (the 21st birthday plus a year) |
+| Kids registers and attendance | As accident records |
+| Health and emergency details | 1 year after the child leaves (built club default, v270); superseded versions only as long as an incident could arise |
+| Photos of juniors | 3 years from the event, unless consent is withdrawn earlier (built club default, v270) |
+| Photo consents | While any image is in use, plus a buffer |
+| Coach notes shared with families | 3 years (built club default, v270) |
+| Private coach notes, gradings, skills | Membership, then delete or summarise (belt record kept if the member wants); D16 sets draft defaults per record |
+| Child concern records | Until the child's 25th birthday |
+| Allegations about adults | Normal pension age or 10 years, whichever is longer |
+| DBS records | While the person has the role plus 6 months; certificates are never stored ([GOV.UK DBS handling](https://gov.uk/government/publications/oisc-management-of-disclosures-and-disclosure-information/management-of-dbs-certificate-information)) |
+| Payments | 6 years |
+
+---
+
+## Schedule 2: Security measures
+
+| Measure | Status |
+|---|---|
+| Postgres database with row-level security, deny by default; each club's records isolated from other clubs | Designed and tested on the development database (35 tables, 83 policies, test suites); family-level isolation and the kids tables still to be added for go-live |
+| Health data in a separate area with session-coach (short alert) and lead and deputy (full) access only | Built in the prototype; separate schema planned for the real database |
+| Concern log and outside route in separate restricted stores with their own keys and full access logging | Planned (the prototype keeps them in the club record) |
+| Encryption in transit (https) and at rest | https on the test site; at-rest encryption by the database host at go-live |
+| Two-step sign-in compulsory for club admin and coach accounts; teens offered two-step sign-in; short sessions on shared gym tablets | Planned |
+| Add-only safeguarding, injury and consent records; every change and view logged | Built in the prototype for the injury book, concern log, DBS register and family log; to carry over to the real database |
+| No health or junior details in notifications, emails or texts ("A notice about {child}. Open FighterBase, Family, for the details.") | Built |
+| No third-party analytics, advertising or tracking; none on junior or teen screens | Built (there are no analytics of any kind on the test site) |
+| No voice typing on the teen "Worried about something?" box, concern and outside-route forms, report details, health details, the injury book, family forms or the lead's restriction note, so speech is never sent to Google or Apple | Built (v272) |
+| Photo location and other hidden details dropped on upload (each photo is saved again at a smaller size) | Done (since v262) |
+| Photos of children served through access-checked, short-lived links; no public storage buckets; no edge caching of signed-in child pages | Planned |
+| Backups: host daily backups (Supabase Pro, kept 7 days) plus an independent encrypted nightly copy with a second provider (Cloudflare R2, UK or EU), including stored files; restore tested before launch and every 3 months | Decided (Steve, 1 Nov 2026), not yet set up |
+| Club one-tap export in a readable file with a monthly reminder | Built on the test site: "Keep a copy of your records" for the owner and lead, concerns and children's health in the lead's copy only, monthly reminder (v281); per-junior export and the parents' family download (v270) |
+| Penetration test before the kids launch | Planned |
+| Live monitoring and intrusion alerts | Planned |
+| Secrets kept out of code and documents; only public keys in the page | In place (handbook rule 6) |
+| Breach response playbook with club notice times (clause 8) | Drafted (D20 draft v1, 1 Nov 2026); not reviewed |
+
+---
+
+## Schedule 3: Sub-processors
+
+Status at 29 November 2026. FighterBase keeps this list up to date. It gives the club at least 30 days' notice of a new or replacement sub-processor (clause 7.3). It also passes on changes to Supabase's own sub-processors, which it receives by subscribing to Supabase's updates.
+
+| Supplier | What it does for club records | Where data is stored | Transfer route | Status |
+|---|---|---|---|---|
+| Supabase Pte. Ltd (Singapore), under its Data Processing Addendum (version of 1 August 2026), which forms part of its terms of service | Database, sign-in, file storage (photos, signed forms) | FighterBase's project in the Paris region (EU). Supabase stores and mainly processes the data in the region chosen. | Storage in the EEA is covered by UK adequacy regulations. Any access from outside the UK and EEA, by Supabase or its own sub-processors (listed at supabase.com/legal/customer-resources/subprocessor-list), is covered by the EU standard contractual clauses with the ICO's UK Addendum (version B1.0), in Supabase's Data Processing Addendum. | In use |
+
+**Not sub-processors for club records:**
+- **Stripe:** each club's own payment provider. The club has its own Stripe account and its own agreement with Stripe (Stripe's Connected Account Agreement). FighterBase passes Stripe only what the club's payments need, on the club's instructions. The club's privacy notice names it (D08).
+- **Cloudflare:** serves the app's pages, including its fonts and code libraries, from FighterBase's own site. It sees the device's IP address, not club records, so this is FighterBase platform data (D07).
+- **Supabase's sign-in and password emails:** account emails, so FighterBase platform data (D07).
+- **The others already listed:** GitHub (code only, no personal data); 123-reg (domain only); Apple and Google app stores and Google sign-in (FighterBase platform data, D07); the AI provider for the planned member AI add-on (member's own data only, never club records or juniors, D07); WhatsApp and the coach's own email app (the club sends from its own phone or mailbox as controller; FighterBase only prepares the words).
+- **Photographers** such as Aaron work for the club, or for FighterBase, under their own processor contract with a no-AI-training clause (D22). They reach junior images only through the consent-checked flow.
+
+**Not used yet, so not listed:** the independent backup copy (Cloudflare R2), Amazon SES, Postmark, Twilio and the push services. Each is added here, with 30 days' notice, before it handles club records.
+
+---
