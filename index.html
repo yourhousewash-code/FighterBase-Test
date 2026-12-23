@@ -20712,7 +20712,7 @@ setTimeout(function(){try{var v=JSON.parse(sessionStorage.getItem("fb181tab")||"
 var hold=false;
 function ownerOf(){try{return localStorage.getItem("fb181last")}catch(e){return null}}
 function setOwner(u){try{if(u)localStorage.setItem("fb181last",u)}catch(e){}}
-function localName(){try{var pr=store[pathOf("data/users/{u}/profile")];return pr&&(pr.onboarded||pr.name)?(pr.name||"someone"):null}catch(e){return null}}
+function localName(){try{var pr=store[pathOf("data/users/{u}/profile")];return pr&&(pr.name||(pr.onboarded&&!pr.obLater))?(pr.name||"someone"):null/* v448: a profile that only skipped the personal questions (club door, quick join) holds nobody's data, so a new account is not asked "Is this you?" */}catch(e){return null}}
 function wipe(keep){applying=true;mine().forEach(function(p){if(keep&&keep(p))return;D.db.doc(p).delete()});applying=false}
 function askOwn(name){var el=document.getElementById("own181");if(!el){el=document.createElement("div");el.id="own181";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Whose data is this?");document.body.appendChild(el)}
  el.innerHTML='<div class="o181"><span class="g-small" style="margin:0">One quick check</span><h2>This browser already has FighterBase data for '+esc(name)+'</h2><p>Is that you? If it\'s someone else\'s, start fresh: their data stays saved on this browser as a backup and is never added to your account.</p><div class="g-btns"><button class="btn gold" type="button" data-own181="fresh">Start fresh, it\'s not me</button><button class="btn ghost" type="button" data-own181="keep">Yes, it\'s me: keep it</button></div></div>';el.hidden=false}
