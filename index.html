@@ -9536,7 +9536,6 @@ function grow(){var p=P();if(!p.onboarded)return "";var age=p.created?Math.round
   ["gym",!p.clubId,"Link your gym","Your coach can see your progress and help with your goals. You choose what they see.","Link my gym","club"],
   ["weight",!(g.body&&g.body.on),"Track your weight?","Weekly weigh-ins and a simple trend. Private unless you share it.","Set it up","goals2"],
   ["food",(p.tracks||[]).indexOf("food")<0,"Explore eating styles","24 styles, recipes that fit and recovery basics. No diet pushed on you.","Open Nutrition","nutrition"],
-  ["skills",!(p.sk||[]).length,"Pick a skill to work on","Note what worked after a session. Your coach can add tips.","Choose a skill","skills"],
   ["record",!(p.comps||[]).length&&!((p.film||[]).length),"Got a fight record?","Log fights and interclubs. Your club confirms them.","Add my record","film"],
   ["watch",!(p.wkImp||[]).length,"Got a watch?","Add workouts from it and they count automatically.","Add a workout","diary"]].filter(function(x){return x[1]&&!no[x[0]]});
  if(!L.length)return "";var x=L[Math.floor(age/3)%L.length];
@@ -13669,7 +13668,6 @@ function card(){
   '<p class="muted small" style="margin:6px 0">These are only what you logged. Days you did not log stay unknown, they are not counted as missed.</p>'+
   '<div class="field"><label class="label" for="rvWell">What went well? (optional)</label><textarea id="rvWell" rows="2" maxlength="240" data-keep>'+e2(RV.well)+'</textarea></div>'+
   '<div class="field"><label class="label" for="rvHard">What was hard? (optional)</label><textarea id="rvHard" rows="2" maxlength="240" data-keep>'+e2(RV.hard)+'</textarea></div>'+
-  '<div class="field"><label class="label" for="rvHelp">What would you like help with? (optional)</label><textarea id="rvHelp" rows="2" maxlength="240" data-keep>'+e2(RV.help)+'</textarea></div>'+
   '<div class="field"><span class="label">How does it feel overall?</span><div class="chips">'+FEEL.map(function(f){return '<button class="chip" type="button" data-rvfeel="'+escA(f[0])+'" aria-pressed="'+(RV.feel===f[0])+'">'+f[1]+'</button>'}).join("")+'</div></div>'+
   '<div class="row"><button class="btn gold sm" type="button" data-rvsave>Save my look back</button><button class="btn ghost sm" type="button" data-rvclose>Not now</button></div></div>'}
  if(RV&&RV.step==="next"){var c=club();
