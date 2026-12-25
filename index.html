@@ -20814,7 +20814,7 @@ function gNeeded(){try{if(/nogate|demo/.test(location.hash||"")||sessionStorage.
 /* v364 (Steve, 13 Nov 17:09: "club login link on the login page"): the opening screen has a club door. "Run a club? Club sign-in"
    adds #club to the address, so after the account is made (and the few questions), fh41 opens "Set up your club" straight away. */
 function gClub(){var c=/^#club\b/.test(location.hash||"");try{if(c)localStorage.setItem("fb_clubdoor","1")}catch(x){}return c}
-function gDoor(){return '<div class="g-row g-door">'+(gClub()?'<button class="linkbtn" type="button" data-g181="member">I train at a club, not run one</button>':'<span>Run a club or gym?</span><button class="linkbtn" type="button" data-g181="club">Club sign-in</button>')+'</div>'}
+function gDoor(){return '<div class="g-row g-door">'+(gClub()?'<button class="linkbtn" type="button" data-g181="reqclub">New gym? Ask us to set up your club</button><button class="linkbtn" type="button" data-g181="member">I train at a club, not run one</button>':'<span>Run a club or gym?</span><button class="linkbtn" type="button" data-g181="club">Club sign-in</button>')+'</div>'}
 function gHTML(){var logo=window.FB_LOGO_FULL||window.FB_LOGO||"",cl=gClub();
  if(ses)return '<div class="g-in"><img class="g-logo sm" alt="FighterBase" src="'+(window.FB_LOGO_S||logo)+'"><h2 class="g-h">'+(err?"Couldn't open your account":"Opening your account")+'</h2><p class="g-small" style="margin:0 0 14px" aria-live="polite">'+(err?esc(err)+(hold?"":". Check your connection and try again."):"One moment while your data loads...")+'</p><div class="g-btns">'+(err&&!hold?'<button class="btn gold" type="button" data-g181="retry">Try again</button>':'')+'<button class="btn ghost" type="button" data-g181="signout">Sign out</button></div></div>';
  if(gMode==="start")return '<div class="g-in"><img class="g-logo" alt="FighterBase" src="'+escA(logo)+'"><h2 class="g-tag" tabindex="-1">'+(cl?"Club sign-in":"Train. Grow. Win.")+'</h2><ul class="g-ul">'+(cl?'<li>Set up your club: page, timetable, memberships and members</li><li>Club card payments are in testing</li><li>Your own training profile is optional, and you can add it later</li>':'<li>All your training in one place: any gym, any style, runs and lifts too</li><li>Your gym is optional and you choose what it sees</li><li>Quick self-logging, with voice to come</li>')+'</ul><p class="g-first">'+(cl?"First time? Create a club account. Already set up? Log in.":"First time here? Create an account. Been here before? Log in.")+'</p><div class="g-btns"><button class="btn gold" type="button" data-g181="up">'+(cl?"Create a club account":"Create account")+'</button><button class="btn ghost" type="button" data-g181="in">Log in</button></div>'+gTest()+gDoor()+gLegal()+'</div>';
@@ -20832,7 +20832,7 @@ function gFocus(){if(!gEl)return;try{gEl.scrollTop=0}catch(x){}var h=gEl.querySe
 /* v412 (FB-081, Legal PA L1 and L2): privacy notice, terms and who runs FighterBase on every gate screen. */
 function gLegal(){var o=(window.FH266&&FH266.owner)||{name:"Steve Saunders"};return '<p class="g-legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><span>Run by '+esc(o.name)+', trading as FighterBase</span></p>'}
 /* v412 (Lucius Q-041 point 6): while the gate shows, the app behind it is inert, so keyboard and screen-reader focus stay inside the gate. */
-function gInert(on){try{[].slice.call(document.body.children).forEach(function(c){if(c===gEl)return;if(on){if(!c.hasAttribute("inert")){c.setAttribute("inert","");c.setAttribute("data-g181inert","1")}}else if(c.getAttribute("data-g181inert")){c.removeAttribute("inert");c.removeAttribute("data-g181inert")}})}catch(x){}}
+function gInert(on){try{[].slice.call(document.body.children).forEach(function(c){if(c===gEl||c.id==="fbReq"||c.id==="fbBot")return;/* v457: the club request form and the bot-check box sit above the gate and must stay clickable */if(on){if(!c.hasAttribute("inert")){c.setAttribute("inert","");c.setAttribute("data-g181inert","1")}}else if(c.getAttribute("data-g181inert")){c.removeAttribute("inert");c.removeAttribute("data-g181inert")}})}catch(x){}}
 function gStyle(){if(document.getElementById("fbGateCss"))return;var c=document.createElement("style");c.id="fbGateCss";c.textContent="#fbGate{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 70% at 20% 0%,rgba(200,30,58,.28),transparent 60%),radial-gradient(120% 70% at 90% 100%,rgba(47,107,255,.2),transparent 60%),#0B0C0F;color:#F4EFE6;overflow:auto;display:flex;align-items:center;justify-content:center;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}#fbGate .g-in{width:100%;max-width:400px;text-align:center}#fbGate .g-logo{display:block;margin:0 auto 6px;width:min(78%,300px);height:auto}#fbGate .g-logo.sm{width:200px;margin-bottom:12px}.g-first{margin:4px 0 8px;font-size:14px;color:#E9E2D6;text-align:center}#fbGate .g-tag{font:700 .8rem/1 var(--cond,sans-serif);letter-spacing:.28em;text-transform:uppercase;color:#C9C3B8;margin:4px 0 22px}#fbGate .g-ul{list-style:none;margin:0 0 24px;padding:0;text-align:left;display:flex;flex-direction:column;gap:10px}#fbGate .g-ul li{padding:11px 14px 11px 16px;border-left:3px solid #C81E3A;background:rgba(255,255,255,.04);border-radius:0 10px 10px 0;font-size:.95rem;line-height:1.35}#fbGate .g-ul li:nth-child(2){border-left-color:#2F6BFF}#fbGate .g-btns{display:flex;flex-direction:column;gap:10px}#fbGate .g-btns .btn{width:100%}#fbGate .g-small{font-size:.8rem;color:#9C968B;margin:12px 0 0}#fbGate .g-h{font:900 1.9rem/1 var(--display,'Big Shoulders Display'),sans-serif;text-transform:uppercase;margin:0 0 6px}#fbGate .g-l{display:flex;flex-direction:column;gap:5px;text-align:left;font-size:.85rem;margin:0 0 10px;color:#C9C3B8}#fbGate .g-l input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#F4EFE6;padding:13px 14px;font:inherit;font-size:16px}#fbGate .g-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px}.g-door{justify-content:center;align-items:center;gap:10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:.95rem;color:#C9C2B6}.g-door .linkbtn{color:#E8C766;font-weight:700;font-size:.95rem;min-height:44px}#fbGate .g-ok{color:#3FC57E;font-size:.85rem;margin:12px 0 0}#fbGate .g-bad{color:#FF6B6F;font-size:.85rem;margin:12px 0 0}#fbGate a{color:#E8C766}#fbGate .g-agree{margin:2px 0 12px;line-height:1.5}#fbGate .g-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:.8rem;color:#9C968B;margin:16px 0 0}#fbGate .g-legal a{font-weight:600;min-height:24px}#fbGate .g-test{font-size:.85rem;color:#E9E2D6;margin:10px 0 0}#fbGate h2.g-tag{font-weight:700}#fbGate [tabindex=\"-1\"]:focus{outline:none}";document.head.appendChild(c)}
 function gate(){if(!gNeeded()){if(gEl){gEl.remove();gEl=null;gLast="";gInert(false)}return}
  if(!gEl){gStyle();gEl=document.createElement("div");gEl.id="fbGate";gEl.setAttribute("role","dialog");gEl.setAttribute("aria-modal","true");gEl.setAttribute("aria-label","Log in or create an account");(document.body||document.documentElement).appendChild(gEl);gLast=""}
@@ -20853,6 +20853,8 @@ return {on:true,state:function(){return {signedIn:!!ses,dirty:Object.keys(dirty)
  /* v346: for the club sync (fh240): signed-in calls to the database, my account id and this phone's local id */
  api:api,base:URL_,me:function(){return ready()?ses.uid:null},who:function(){return ses&&ses.uid||null},ready:ready,local:uid,doOut:doOut,signedIn:function(){return !!ses},
  /* v347: call one of our server functions (stripe-pay) as the signed-in member */
+ /* v457: call a public server function with no sign-in (the club request form) */
+ anonfn:async function(name,body){var r=await fetch(URL_+"/functions/v1/"+name,{method:"POST",headers:hdr(false),body:JSON.stringify(body||{})});var j={};try{j=await r.json()}catch(x){}return {status:r.status,body:j}},
  fn:async function(name,body){var go=function(){return fetch(URL_+"/functions/v1/"+name,{method:"POST",headers:hdr(true),body:JSON.stringify(body||{})})};var r=await go();if(r.status===401&&await refresh())r=await go();var j={};try{j=await r.json()}catch(e){}if(!r.ok||(j&&j.ok===false)){var er=new Error((j&&(j.text||j.message))||("Request failed ("+r.status+")"));er.code=j&&j.code;er.data=j;throw er}return j}}})();
 
 /* FighterBase v243: weight target by date, on Home. For anyone tracking weight with a target set: a calendar-style chart of weigh-ins against the target,
@@ -28305,6 +28307,57 @@ document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="dp
 setInterval(function(){if(!document.hidden)try{paint()}catch(x){}},1500);
 return {on:true,state:function(){return ST[cid()]||null},ask:ask,agree:agree,line:LINE};
 })();
+
+/* FighterBase v457 (Stage B, Steve 25 Dec 2026 19:59 "ok go stage b"): "Ask us to set up your club". A club is not made by the person who runs it: they ask, FighterBase checks
+   it is real (public liability insurance), makes the club and a long random code, and the owner joins with that code. This is the public request form.
+   - Sits on the club sign-in screen (a link under the log-in buttons). No account needed. Posts to the club-request server function, which checks the bot check on the server.
+   - Adults only: an "I am 18 or over" tick. A short privacy line (wording to be read by the Legal PA).
+   - Bot layers (A-100): invisible Turnstile through FBBOT (off until Steve makes the key), a hidden trap field, and no send within 2 seconds of the form opening.
+   Test database, made-up details. */
+var FBREQ=(function(){
+var el=null,busy=false,done=false,err="",opened=0,vals={};
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function css(){if(document.getElementById("fbReqCss"))return;var c=document.createElement("style");c.id="fbReqCss";
+ c.textContent="#fbReq{position:fixed;inset:0;z-index:2147483001;background:#0b0c10;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:20px 16px 40px;color:#f2f2f2}"+
+ "#fbReq .rq{width:100%;max-width:440px}#fbReq h2{margin:8px 0 6px;font-size:1.35rem}#fbReq p{margin:0 0 12px;line-height:1.45;font-size:.95rem}#fbReq .rq-s{opacity:.8;font-size:.88rem}"+
+ "#fbReq label{display:block;margin:0 0 12px;font-size:.88rem;font-weight:600}#fbReq input[type=text],#fbReq input[type=email],#fbReq input[type=tel]{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:44px;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#15171c;color:#f2f2f2;font-size:1rem}"+
+ "#fbReq .rq-c{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:.9rem;margin:0 0 12px}#fbReq .rq-c input{width:22px;height:22px;margin:1px 0 0;flex:none}"+
+ "#fbReq .rq-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}#fbReq .rq-bad{background:#4a1118;border:1px solid #ff6b78;color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:600}#fbReq a{color:#E8C766}";
+ document.head.appendChild(c)}
+function field(id,lab,type,ph,auto){return '<label for="'+id+'">'+lab+'<input type="'+type+'" id="'+id+'" value="'+e(vals[id])+'"'+(ph?' placeholder="'+e(ph)+'"':'')+(auto?' autocomplete="'+auto+'"':'')+'></label>'}
+function html(){
+ if(done)return '<div class="rq" role="document"><h2 tabindex="-1" id="rqH">Thank you. We have your request.</h2><p>We will check your club and get in touch by email or phone. Every club on FighterBase has to have public liability insurance, so we will ask to see your certificate.</p><p class="rq-s">When your club is ready, we will send you a club code. You make your own FighterBase login, join with the code, and you are set up as the owner.</p><div class="rq-b"><button class="btn gold" type="button" data-rq="close">Done</button></div></div>';
+ return '<div class="rq" role="document"><h2 tabindex="-1" id="rqH">Ask us to set up your club</h2><p>Tell us about your club. We check every club is real, then make it for you. Test version: use made-up details.</p>'+
+  (err?'<div class="rq-bad" role="alert">'+e(err)+'</div>':'')+
+  field("rqClub","Club name","text","","organization")+field("rqName","Your name","text","","name")+field("rqEmail","Your email","email","","email")+field("rqPhone","Phone number","tel","","tel")+
+  field("rqAddr","Club address (optional)","text","","street-address")+field("rqWeb","Website or Facebook page (optional)","text","","url")+field("rqSport","Main sport (for example Muay Thai)","text","","")+
+  (window.FBBOT?FBBOT.trapHtml("creq"):"")+
+  '<label class="rq-c" for="rqAge"><input type="checkbox" id="rqAge"'+(vals.rqAge?" checked":"")+'><span>I am 18 or over.</span></label>'+
+  '<label class="rq-c" for="rqPriv"><input type="checkbox" id="rqPriv"'+(vals.rqPriv?" checked":"")+'><span>I have seen how my details are used. We use them only to check your club and get in touch about it. Read the <a href="/privacy/" target="_blank" rel="noopener">privacy notice</a>.</span></label>'+
+  '<div class="rq-b"><button class="btn gold" type="button" data-rq="send"'+(busy?" disabled":"")+'>'+(busy?"Sending...":"Send request")+'</button><button class="btn ghost" type="button" data-rq="close">Cancel</button></div></div>'}
+function grab(){["rqClub","rqName","rqEmail","rqPhone","rqAddr","rqWeb","rqSport"].forEach(function(k){var x=document.getElementById(k);if(x)vals[k]=x.value});var a=document.getElementById("rqAge"),p=document.getElementById("rqPriv");if(a)vals.rqAge=a.checked;if(p)vals.rqPriv=p.checked}
+function draw(focus){if(!el)return;grab();var keep=el.scrollTop;el.innerHTML=html();el.scrollTop=focus?0:keep;if(focus){var h=document.getElementById("rqH");if(h){try{h.focus({preventScroll:true})}catch(x){}}}}
+function open(){css();vals={};done=false;err="";busy=false;opened=Date.now();
+ if(!el){el=document.createElement("div");el.id="fbReq";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Ask us to set up your club");(document.body||document.documentElement).appendChild(el)}
+ el.innerHTML=html();el.scrollTop=0;var f=document.getElementById("rqClub");if(f){try{f.focus({preventScroll:true})}catch(x){}}}
+function close(){if(el){el.remove();el=null}}
+async function send(){if(busy)return;grab();err="";
+ var trap=window.FBBOT?FBBOT.check("creq",true):"";if(trap){err=trap;draw();return}
+ if(Date.now()-opened<2000){err="Please check your details and try again.";draw();return}  /* nobody fills this in under 2 seconds */
+ var m=(vals.rqClub||"").trim().length<2?"Please give the name of your club.":(vals.rqName||"").trim().length<2?"Please give your name.":!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((vals.rqEmail||"").trim())?"That email address doesn't look right.":((vals.rqPhone||"").match(/\d/g)||[]).length<7?"Please give a phone number we can reach you on.":!vals.rqAge?"Please tick to say you are 18 or over.":!vals.rqPriv?"Please tick to say you have seen how we use your details.":"";
+ if(m){err=m;draw();return}
+ if(!window.FH181||!FH181.anonfn){err="This can't be sent from here yet. Please try again in a moment.";draw();return}
+ busy=true;draw();
+ try{var tok=window.FBBOT?await FBBOT.token("clubreq"):null;
+  var r=await FH181.anonfn("club-request",{club:vals.rqClub,owner:vals.rqName,email:vals.rqEmail,phone:vals.rqPhone,address:vals.rqAddr,website:vals.rqWeb,sport:vals.rqSport,over18:!!vals.rqAge,privacy:!!vals.rqPriv,hp:(document.getElementById("creqh")||{}).value||"",ms:Date.now()-opened,token:tok});
+  busy=false;
+  if(r&&r.body&&r.body.ok){done=true;draw(true)}else{err=(r&&r.body&&r.body.msg)||"We couldn't send that just now. Please try again, or email steve@fighterbase.co.uk.";draw()}
+ }catch(x){busy=false;err=(x&&x.message)||"We couldn't send that just now. Please try again.";draw()}}
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-g181='reqclub'],[data-rq]");if(!t)return;
+ if(t.dataset.g181==="reqclub"){ev.preventDefault();ev.stopPropagation();open();return}
+ var a=t.dataset.rq;if(a==="send"){ev.preventDefault();send()}else if(a==="close"){close()}},true);
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&el)close()});
+return {open:open,close:close}})();
 
 /* FighterBase v44: always a way back, always a next step. */
 var N31=N31||false;
