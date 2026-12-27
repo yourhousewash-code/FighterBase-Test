@@ -19941,17 +19941,40 @@ window.FH167={pct:pct,hm:hm,paint:paint};
 if(window.FH168)return;
 var mem=[],db=null,useMem=false,ready=false,pose="Front",view={a:null,b:null},open=null,delArm=null;
 function P(){return S.profile||{}}
-function openDB(){try{var r=indexedDB.open("fb168",1);r.onupgradeneeded=function(){r.result.createObjectStore("ph",{keyPath:"id"})};r.onsuccess=function(){db=r.result;try{var q=db.transaction("ph","readonly").objectStore("ph").getAll();q.onsuccess=function(){mem=q.result||[];ready=true;paint()};q.onerror=function(){useMem=true;ready=true;paint()}}catch(e){useMem=true;ready=true;paint()}};r.onerror=function(){useMem=true;ready=true}}catch(e){useMem=true;ready=true}}
+function openDB(){try{var r=indexedDB.open("fb168",1);r.onupgradeneeded=function(){r.result.createObjectStore("ph",{keyPath:"id"})};r.onsuccess=function(){db=r.result;try{var q=db.transaction("ph","readonly").objectStore("ph").getAll();q.onsuccess=function(){mem=q.result||[];migrate();ready=true;paint()};q.onerror=function(){useMem=true;ready=true;paint()}}catch(e){useMem=true;ready=true;paint()}};r.onerror=function(){useMem=true;ready=true}}catch(e){useMem=true;ready=true}}
 function put(o){mem.push(o);if(db&&!useMem)try{db.transaction("ph","readwrite").objectStore("ph").put(o)}catch(e){useMem=true}}
 function del(id){mem=mem.filter(function(x){return x.id!==id});if(db)try{db.transaction("ph","readwrite").objectStore("ph").delete(id)}catch(e){}}
-function mine(){var u=S.uid;return mem.filter(function(x){return x.uid===u}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.at-b.at})}
+/* v458 (27 Dec 2026, found while building delete my account): a photo belongs to the account that added it, not to the phone.
+   Until now every photo carried this phone's own id, which is the same for everyone who signs in on it, so a second person signing
+   in on a shared browser was shown the first person's photos (lesson S-002: what a browser keeps is kept per account).
+   Signed in, a photo carries the account's id. With no account (a preview) it carries the phone's id, as before.
+   Photos from before this version: once, when this version first runs, they are given to the account this browser's saved data
+   belongs to (fb181last), which is who the app was showing them to. After that a photo with the phone's id is never given to an account. */
+function acct(){try{var A=window.FH181,a=A&&A.on&&A.who&&A.who();if(a)return a}catch(e){}return S.uid}
+function save(o){if(db&&!useMem)try{db.transaction("ph","readwrite").objectStore("ph").put(o)}catch(e){}}
+function migrate(){try{if(localStorage.getItem("fb168own"))return;var own=localStorage.getItem("fb181last"),ph=localStorage.getItem("fb_local_uid");
+ if(own&&ph)mem.forEach(function(x){if(x.uid===ph){x.uid=own;save(x)}});localStorage.setItem("fb168own","1")}catch(e){}}
+function mine(){var u=acct();return mem.filter(function(x){return x.uid===u}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.at-b.at})}
+/* v458: delete one account's photos from this phone (delete my account, Start again, "Clear this phone and carry on"). The phone's own
+   database is read first, so a photo added in another tab goes too, and read again afterwards: true only if none of that account's are left.
+   Another account's photos on a shared phone are not touched. */
+function clear(a){a=a||acct();return new Promise(function(res){var n=0;(function go(){
+ if(!ready&&n++<20)return setTimeout(go,100);
+ if(!ready||!a)return res(false);
+ var hit=function(x){return !!x&&x.uid===a};
+ mem=mem.filter(function(x){return !hit(x)});view={a:null,b:null};
+ if(!db||useMem)return res(true);
+ try{var tx=db.transaction("ph","readwrite"),os=tx.objectStore("ph"),q=os.getAll();
+  q.onsuccess=function(){(q.result||[]).forEach(function(x){if(hit(x))os.delete(x.id)})};
+  tx.oncomplete=function(){try{var q2=db.transaction("ph","readonly").objectStore("ph").getAll();q2.onsuccess=function(){res(!(q2.result||[]).some(hit))};q2.onerror=function(){res(false)}}catch(e){res(false)}};
+  tx.onerror=tx.onabort=function(){res(false)}}catch(e){res(false)}})()})}
 function esc2(t){return typeof esc==="function"?esc(t):String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(d){try{return new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}}
 function wtOn(d){try{var l=logMap()[d];return l&&l.weight!=null&&l.weight!==""?+l.weight:null}catch(e){return null}}
 function info(){var L=mine(),last=L.length?L[L.length-1]:null,days=last?diffDays(last.d,TODAY):null;return {L:L,last:last,days:days,due:last?days>=28:false,next:last?addDays(last.d,28):null}}
 function compress(file,cb){var fr=new FileReader();fr.onerror=function(){cb(null)};fr.onload=function(){var im=new Image();im.onerror=function(){cb(null)};im.onload=function(){try{var m=900,w=im.width,h=im.height,k=Math.min(1,m/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.78))}catch(e){cb(null)}};im.src=fr.result};fr.readAsDataURL(file)}
 function add(file){compress(file,function(u){if(!u){try{toast("That photo could not be read","Try a JPEG or PNG.")}catch(e){}return}
- put({id:"p"+Date.now()+Math.random().toString(36).slice(2,6),uid:S.uid,d:TODAY,pose:pose,img:u,w:wtOn(TODAY),at:Date.now()});view={a:null,b:null};
+ put({id:"p"+Date.now()+Math.random().toString(36).slice(2,6),uid:acct(),d:TODAY,pose:pose,img:u,w:wtOn(TODAY),at:Date.now()});view={a:null,b:null};
  try{toast("Photo saved","Private to you. It stays on this device.")}catch(e){}paint();nudge()})}
 var inp=null;function picker(){if(!inp){inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.cssText="position:fixed;left:-9999px;opacity:0";inp.id="ph168in";inp.setAttribute("aria-label","Choose a progress photo");inp.addEventListener("change",function(){var f=inp.files&&inp.files[0];inp.value="";if(f)add(f)});document.body.appendChild(inp)}inp.click()}
 function sel(L,id){return '<select class="ph-s" data-ph168sel="'+escA(id)+'" aria-label="Photo '+id+'">'+L.map(function(x,i){return '<option value="'+escA(x.id)+'"'+((view[id]||defv(L)[id])===x.id?' selected':'')+'>'+esc2(fmt(x.d))+' · '+esc2(x.pose)+'</option>'}).join("")+'</select>'}
@@ -19992,7 +20015,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){var v=docum
 var rp=window.renderPvReport;if(typeof rp==="function"){window.renderPvReport=function(){var r=rp.apply(this,arguments);try{paint()}catch(x){}return r}}
 var css=document.createElement("style");css.textContent=".ph168 .k{font:700 11px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;opacity:.7}.ph-pose{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.ph-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}.ph-t{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:transparent;color:inherit;text-align:left;cursor:pointer;min-height:44px}.ph-t img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}.ph-t span{display:block;padding:6px 8px;font-size:12px;line-height:1.3}.ph-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ph-cmp img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin-top:6px}.ph-s{width:100%;min-height:44px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 8px;font-size:14px}.ph-s option{color:#111}@media(max-width:480px){.ph-cmp{gap:6px}}#phv168{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px}.phv-in{max-width:520px;width:100%;max-height:100%;overflow:auto;background:var(--panel,#1c1d22);border-radius:16px;padding:14px;color:inherit}.phv-in img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:10px}.phn168{grid-column:1/-1;order:-18;column-span:all;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}";document.head.appendChild(css);
 openDB();setInterval(function(){nudge();var t=document.getElementById("tab-progress");if(t&&!t.hidden)paint()},2500);setTimeout(nudge,1200);
-window.FH168={mine:mine,info:info};
+window.FH168={mine:mine,info:info,clear:clear,of:function(a){return mem.filter(function(x){return x.uid===a}).length}};
 })();
 
 /* FighterBase v217: Club numbers for owners. The club-side mirror of "Your numbers": check-ins, members active, class fill, members kept, quiet members, new members,
