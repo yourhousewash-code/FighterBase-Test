@@ -13905,16 +13905,22 @@ window.FH108={ringFor:ringFor,ringTag:ringTag,pace:pace,waitPanel:waitPanel};
    - Cloudflare Turnstile, invisible unless Cloudflare is unsure; then a box appears with one tick. Supabase checks the token on its own
      server (Authentication > Attack Protection > Captcha, provider Turnstile, with the secret key Steve pastes there) before it creates
      an account, signs anyone in or sends an email. A check done only in the browser would prove nothing.
-   - Off until Steve makes the Turnstile widget: SITE_KEY stays empty, nothing is loaded and the forms work as before.
+   - The key (26 Dec 2026): SITE_KEY is the public site key of Steve's Turnstile widget. It is used only on our own sites (HOSTS), because
+     the widget answers nowhere else: on a local test or in the phone app's own page the check stays off, or nobody could get in.
+   - Stage 1 (26 Dec 2026): only the club request form uses the key (LIVE). Creating an account, logging in and resetting a password join
+     it in stage 2, in the publish that Steve follows by switching on Supabase's captcha check; until then they work as before.
+     FH_CONFIG.turnstileSiteKey in the page head switches every check on with that key (how the tests run the full check).
    - Two extra layers in the page: a hidden field people never see, and no account or reset email within 2 seconds of the page opening.
      They only stop bots that fill in the page itself; the server check is the one that counts.
    Each sign-in, account or reset gets its own token (a token works once). If the check fails, the person is told what to do. */
 var FBBOT=(function(){
-var SITE_KEY="";  // the public site key from Cloudflare's Turnstile page (not a secret); the secret key goes only into Supabase
-var FAIL="We couldn't check you're a person just now. Please try again in a moment. If it keeps happening, email steve@fighterbase.co.uk.";
+var SITE_KEY="0x4AAAAAAHCWSjJ52CXBM5vU";  // the public site key from Cloudflare's Turnstile page (not a secret); the secret key goes only into Supabase
+var HOSTS=/(^|\.)fighterbase\.co\.uk$/;   // our own sites, the only places the widget answers
+var LIVE={clubreq:1};                     // stage 1: the club request form only. Stage 2 adds signup, login and reset
+var FAIL="We couldn't check you're a person just now. Please try again in a moment. If it keeps happening, email info@fighterbase.co.uk.";
 var TRAP="Something went wrong. Please reload the page and try again.";
-function key(){var c=window.FH_CONFIG||{};return c.turnstileSiteKey||SITE_KEY}
-function on(){return !!key()}
+function key(action){var c=window.FH_CONFIG||{};return c.turnstileSiteKey||(LIVE[action]&&HOSTS.test(location.hostname)?SITE_KEY:"")}
+function on(action){return !!key(action)}
 var loading=null;
 function load(){if(window.turnstile)return Promise.resolve();if(loading)return loading;
  loading=new Promise(function(res,rej){var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;
@@ -13923,14 +13929,14 @@ function load(){if(window.turnstile)return Promise.resolve();if(loading)return l
 function css(){if(document.getElementById("fbBotCss"))return;var c=document.createElement("style");c.id="fbBotCss";
  c.textContent="#fbBot{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483002;background:#15171c;color:#f2f2f2;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}#fbBot[hidden]{display:none}#fbBot p{margin:0 0 8px;font-size:15px}.fbtrap{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}";
  document.head.appendChild(c)}
-/* one token for one action ("signup", "login" or "reset"); resolves to null when the check is off */
-function token(action){if(!on())return Promise.resolve(null);
+/* one token for one action ("signup", "login", "reset" or "clubreq"); resolves to null when the check is off for that action */
+function token(action){if(!on(action))return Promise.resolve(null);
  return load().then(function(){return new Promise(function(res,rej){css();var old=document.getElementById("fbBot");if(old)old.remove();
   var box=document.createElement("div");box.id="fbBot";box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-live","polite");box.setAttribute("aria-label","Check you're a person");
   box.innerHTML='<p>Please tick the box to show you\'re a person.</p><div id="fbBotW"></div>';(document.body||document.documentElement).appendChild(box);
   var done=false,id=null,t=setTimeout(function(){fin(null)},120000);
   function fin(tok){if(done)return;done=true;clearTimeout(t);try{if(id!=null)window.turnstile.remove(id)}catch(e){}box.remove();tok?res(tok):rej(new Error(FAIL))}
-  try{id=window.turnstile.render("#fbBotW",{sitekey:key(),action:action,appearance:"interaction-only",
+  try{id=window.turnstile.render("#fbBotW",{sitekey:key(action),action:action,appearance:"interaction-only",
    callback:function(tok){fin(tok)},"error-callback":function(){fin(null);return true},"expired-callback":function(){fin(null)},"timeout-callback":function(){fin(null)},
    "before-interactive-callback":function(){box.hidden=false}})}catch(e){fin(null)}})})}
 /* the hidden field for a form whose inputs start with pre (a181, g181, l109) */
@@ -15297,7 +15303,7 @@ var MEMBER=[
 ["Problems","I'm worried about someone's safety","If someone is in danger, call 999. For a concern about a child or vulnerable adult at your club, speak to the club's safeguarding lead. You can also use Message us to tell us about a problem with the app, but we are not an emergency service."],
 ["Safety","How do I block or mute someone?","In a crew, tap Block or mute next to their name. For a partner, it's on their card. Mute hides their messages and cheers. Block also ends a partner link and stops their requests. They aren't told. Undo it in Me, Clear my data and privacy, Safety and complaints."],
 ["Safety","How do I report something?","Tap Report next to the message, or use the ? button on any page and choose Report a person or message. It goes to FighterBase's moderators, and the person isn't told who reported them. Child safety reports come first. If anyone is in danger, call 999."],
-["About FighterBase","Who runs FighterBase?","FighterBase is run by Steve Saunders, a sole trader trading as FighterBase, 109 Cavell Road, Cheshunt, Hertfordshire EN7 6JH. Email steve@fighterbase.co.uk. The privacy notice is at www.fighterbase.co.uk/privacy and the terms at www.fighterbase.co.uk/terms."],
+["About FighterBase","Who runs FighterBase?","FighterBase is run by Steve Saunders, a sole trader trading as FighterBase, 109 Cavell Road, Cheshunt, Hertfordshire EN7 6JH. Email info@fighterbase.co.uk. The privacy notice is at www.fighterbase.co.uk/privacy and the terms at www.fighterbase.co.uk/terms."],
 ["Parents","How do I choose where photos of my child are used?","Open Me, Family, then Change next to Photos for your child. Tick each use you're happy with. Nothing is used unless you tick it, and you can change it any time. If the club asks, the request also appears on your Today page."],
 ["Parents","Can my child join in without photo consent?","Yes. Saying no to photos never stops a child taking part."]
 ];
@@ -27988,7 +27994,7 @@ return {on:true,ask:ask,state:function(){return info[cid()]||null}}})();
    in Help and contact (fh123). Steve gave them 17 Nov 23:02 (email) and 18 Nov 00:32 (his own address for the closed test; the Legal PA had suggested a
    business address, which can replace it later); ship.sh refuses
    to publish while any address or email placeholder remains, in the app or the two pages. */
-var FB_OWNER={name:"Steve Saunders",trading:"FighterBase",address:"109 Cavell Road, Cheshunt, Hertfordshire EN7 6JH",email:"steve@fighterbase.co.uk"};
+var FB_OWNER={name:"Steve Saunders",trading:"FighterBase",address:"109 Cavell Road, Cheshunt, Hertfordshire EN7 6JH",email:"info@fighterbase.co.uk"};
 (function(){
 function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function panel(){var tab=document.getElementById("tab-profile");if(!tab||document.getElementById("me266"))return;
@@ -28312,31 +28318,34 @@ return {on:true,state:function(){return ST[cid()]||null},ask:ask,agree:agree,lin
    it is real (public liability insurance), makes the club and a long random code, and the owner joins with that code. This is the public request form.
    - Sits on the club sign-in screen (a link under the log-in buttons). No account needed. Posts to the club-request server function, which checks the bot check on the server.
    - Adults only: an "I am 18 or over" tick. A short privacy line (wording to be read by the Legal PA).
-   - Bot layers (A-100): invisible Turnstile through FBBOT (off until Steve makes the key), a hidden trap field, and no send within 2 seconds of the form opening.
+   - Bot layers (A-100): invisible Turnstile through FBBOT (on our own sites since Steve made the key, 26 Dec 2026; off on a local test), a hidden trap field, and no send within 2 seconds of the form opening.
+   - A refusal shows just above the Send button and is brought on screen (26 Dec 2026: at the top of the form it was out of sight on small screens).
    Test database, made-up details. */
 var FBREQ=(function(){
 var el=null,busy=false,done=false,err="",opened=0,vals={};
 function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function css(){if(document.getElementById("fbReqCss"))return;var c=document.createElement("style");c.id="fbReqCss";
- c.textContent="#fbReq{position:fixed;inset:0;z-index:2147483001;background:#0b0c10;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:20px 16px 40px;color:#f2f2f2}"+
+ c.textContent="#fbReq{position:fixed;inset:0;z-index:2147483001;background:#0b0c10;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:20px 16px calc(40px + env(safe-area-inset-bottom,0px));color:#f2f2f2}"+
  "#fbReq .rq{width:100%;max-width:440px}#fbReq h2{margin:8px 0 6px;font-size:1.35rem}#fbReq p{margin:0 0 12px;line-height:1.45;font-size:.95rem}#fbReq .rq-s{opacity:.8;font-size:.88rem}"+
  "#fbReq label{display:block;margin:0 0 12px;font-size:.88rem;font-weight:600}#fbReq input[type=text],#fbReq input[type=email],#fbReq input[type=tel]{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:44px;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#15171c;color:#f2f2f2;font-size:1rem}"+
  "#fbReq .rq-c{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:.9rem;margin:0 0 12px}#fbReq .rq-c input{width:22px;height:22px;margin:1px 0 0;flex:none}"+
- "#fbReq .rq-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}#fbReq .rq-bad{background:#4a1118;border:1px solid #ff6b78;color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:600}#fbReq a{color:#E8C766}";
+ "#fbReq .rq-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;scroll-margin-bottom:24px}#fbReq .rq-bad{background:#4a1118;border:1px solid #ff6b78;color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:600;scroll-margin-top:16px}#fbReq a{color:#E8C766}";
  document.head.appendChild(c)}
 function field(id,lab,type,ph,auto){return '<label for="'+id+'">'+lab+'<input type="'+type+'" id="'+id+'" value="'+e(vals[id])+'"'+(ph?' placeholder="'+e(ph)+'"':'')+(auto?' autocomplete="'+auto+'"':'')+'></label>'}
 function html(){
  if(done)return '<div class="rq" role="document"><h2 tabindex="-1" id="rqH">Thank you. We have your request.</h2><p>We will check your club and get in touch by email or phone. Every club on FighterBase has to have public liability insurance, so we will ask to see your certificate.</p><p class="rq-s">When your club is ready, we will send you a club code. You make your own FighterBase login, join with the code, and you are set up as the owner.</p><div class="rq-b"><button class="btn gold" type="button" data-rq="close">Done</button></div></div>';
  return '<div class="rq" role="document"><h2 tabindex="-1" id="rqH">Ask us to set up your club</h2><p>Tell us about your club. We check every club is real, then make it for you. Test version: use made-up details.</p>'+
-  (err?'<div class="rq-bad" role="alert">'+e(err)+'</div>':'')+
   field("rqClub","Club name","text","","organization")+field("rqName","Your name","text","","name")+field("rqEmail","Your email","email","","email")+field("rqPhone","Phone number","tel","","tel")+
   field("rqAddr","Club address (optional)","text","","street-address")+field("rqWeb","Website or Facebook page (optional)","text","","url")+field("rqSport","Main sport (for example Muay Thai)","text","","")+
   (window.FBBOT?FBBOT.trapHtml("creq"):"")+
   '<label class="rq-c" for="rqAge"><input type="checkbox" id="rqAge"'+(vals.rqAge?" checked":"")+'><span>I am 18 or over.</span></label>'+
   '<label class="rq-c" for="rqPriv"><input type="checkbox" id="rqPriv"'+(vals.rqPriv?" checked":"")+'><span>I have seen how my details are used. We use them only to check your club and get in touch about it. Read the <a href="/privacy/" target="_blank" rel="noopener">privacy notice</a>.</span></label>'+
+  (err?'<div class="rq-bad" role="alert">'+e(err)+'</div>':'')+
   '<div class="rq-b"><button class="btn gold" type="button" data-rq="send"'+(busy?" disabled":"")+'>'+(busy?"Sending...":"Send request")+'</button><button class="btn ghost" type="button" data-rq="close">Cancel</button></div></div>'}
 function grab(){["rqClub","rqName","rqEmail","rqPhone","rqAddr","rqWeb","rqSport"].forEach(function(k){var x=document.getElementById(k);if(x)vals[k]=x.value});var a=document.getElementById("rqAge"),p=document.getElementById("rqPriv");if(a)vals.rqAge=a.checked;if(p)vals.rqPriv=p.checked}
-function draw(focus){if(!el)return;grab();var keep=el.scrollTop;el.innerHTML=html();el.scrollTop=focus?0:keep;if(focus){var h=document.getElementById("rqH");if(h){try{h.focus({preventScroll:true})}catch(x){}}}}
+function draw(focus){if(!el)return;grab();var keep=el.scrollTop;el.innerHTML=html();el.scrollTop=focus?0:keep;if(focus){var h=document.getElementById("rqH");if(h){try{h.focus({preventScroll:true})}catch(x){}}}
+ else if(err){var b=el.querySelector(".rq-b"),m=el.querySelector(".rq-bad"),s=el.querySelector("[data-rq=send]");  /* the message and the button it sits above, both on screen; the keyboard stays on Send */
+  try{if(b)b.scrollIntoView({block:"nearest"});if(m)m.scrollIntoView({block:"nearest"});if(s)s.focus({preventScroll:true})}catch(x){}}}
 function open(){css();vals={};done=false;err="";busy=false;opened=Date.now();
  if(!el){el=document.createElement("div");el.id="fbReq";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Ask us to set up your club");(document.body||document.documentElement).appendChild(el)}
  el.innerHTML=html();el.scrollTop=0;var f=document.getElementById("rqClub");if(f){try{f.focus({preventScroll:true})}catch(x){}}}
@@ -28351,7 +28360,7 @@ async function send(){if(busy)return;grab();err="";
  try{var tok=window.FBBOT?await FBBOT.token("clubreq"):null;
   var r=await FH181.anonfn("club-request",{club:vals.rqClub,owner:vals.rqName,email:vals.rqEmail,phone:vals.rqPhone,address:vals.rqAddr,website:vals.rqWeb,sport:vals.rqSport,over18:!!vals.rqAge,privacy:!!vals.rqPriv,hp:(document.getElementById("creqh")||{}).value||"",ms:Date.now()-opened,token:tok});
   busy=false;
-  if(r&&r.body&&r.body.ok){done=true;draw(true)}else{err=(r&&r.body&&r.body.msg)||"We couldn't send that just now. Please try again, or email steve@fighterbase.co.uk.";draw()}
+  if(r&&r.body&&r.body.ok){done=true;draw(true)}else{err=(r&&r.body&&r.body.msg)||"We couldn't send that just now. Please try again, or email info@fighterbase.co.uk.";draw()}
  }catch(x){busy=false;err=(x&&x.message)||"We couldn't send that just now. Please try again.";draw()}}
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-g181='reqclub'],[data-rq]");if(!t)return;
  if(t.dataset.g181==="reqclub"){ev.preventDefault();ev.stopPropagation();open();return}
