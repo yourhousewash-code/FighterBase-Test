@@ -10942,17 +10942,30 @@ function celHTML(a){var big=a.imp>=3||a.def.goal,f=focusNow(),sl=sinceLine();
  return '<div class="gr-tour ms-ov" role="dialog" aria-modal="true" aria-label="Milestone"><div class="gr-tc"><span class="gr-step">Achievement earned</span><h2>'+esc(a.title)+'</h2><p>'+esc(a.desc)+'</p>'+(sl.length?'<div class="ms-since"><span class="label">Since you started</span><b>'+esc(sl.join(" · "))+'</b></div>':'')+(f?'<div class="ms-since"><span class="label">Current focus</span><b>'+esc(f)+'</b></div>':'')+'<div class="row" style="justify-content:space-between"><button class="linkbtn" type="button" data-msx>Close</button><button class="btn gold" type="button" data-msrec>View my training record</button></div></div></div>'}
 function celDraw(){var el=document.getElementById("msOv");if(!CEL){if(el)el.remove();return}if(!el){el=document.createElement("div");el.id="msOv";document.body.appendChild(el)}el.innerHTML=celHTML(CEL);var b=el.querySelector(".btn");if(b)b.focus()}
 function level(){return P().msNotif||"norm"}
-function check(){if(!P().clubId&&!P().onboarded)return;if(realOwner()||CEL||document.querySelector(".gr-tour"))return;var L=mine(),seen=P().msSeen;
+var ARR={};function arriving(){var k=S.uid||"-",n=Date.now();if(!ARR[k])ARR[k]=n;return n-ARR[k]<8000}
+function check(){arriving();/* v460: the arrival clock starts the first time we look for this person, not the first time something is earned */if(!P().clubId&&!P().onboarded)return;if(realOwner()||CEL||document.querySelector(".gr-tour"))return;var L=mine(),seen=P().msSeen;
  if(!seen){var ex=(P().msSeenInit||{}).except||[],o={};L.forEach(function(a){if(ex.indexOf(a.def.id)<0&&ex.indexOf(a.key)<0)o[a.key]=a.at});P().msSeen=o;delete P().msSeenInit;save();if(!ex.length)return;seen=o}
  var fresh=L.filter(function(a){return !seen[a.key]});if(!fresh.length)return;var ns=Object.assign({},seen);fresh.forEach(function(a){ns[a.key]=TD()});P().msSeen=ns;
  var lv=level(),pop=fresh.filter(function(a){return a.def.goal||a.imp>=3}).sort(function(a,b){return (b.def.goal?9:b.imp)-(a.def.goal?9:a.imp)})[0];
  var rest=fresh.filter(function(a){return a!==pop&&(lv==="all"||(lv==="norm"&&a.imp>=2))});
+ /* v460 calm (Steve, 28 Dec 2026): a pop-up is for the moment something is earned. Anything already earned when the
+    person arrives waits as a card on Home ("See what's next" opens the same choices), so nobody opens the app under a pop-up. */
+ var held=null;if(arriving()&&pop){held=pop;pop=null}
  if(lv!=="off"&&pop){CEL=pop;celDraw()}else if(lv!=="off"&&!pop&&fresh.some(function(a){return a.imp>=2||lv==="all"}))rest=fresh.filter(function(a){return lv==="all"||a.imp>=2});
+ if(held)rest=[held].concat(rest.filter(function(a){return a!==held}));
  if(rest.length&&lv!=="off")P().msBanner=(P().msBanner||[]).concat(rest.map(function(a){return a.key})).slice(-8);
- save();try{FHB49.drawBase()}catch(e){}var b=document.getElementById("pbBoard");if(b)b.dataset.sig=""}
-setInterval(function(){try{check()}catch(e){}},3000);
+ save();try{FHB49.drawBase()}catch(e){}var b=document.getElementById("pbBoard");if(b)b.dataset.sig="";try{homeBan()}catch(e){}}
+setInterval(function(){try{check()}catch(e){}try{homeBan()}catch(e){}},3000);
+/* v460 calm: the simple Home does not draw the old board (#fbBase) where the "New milestone" card lived, so the card gets its own
+   place on Home, under any head-injury and fight camp cards. Where the old board is showing, it keeps the card and this stays empty. */
+function homeBan(){var tb=document.getElementById("tab-today");if(!tb)return;var el=document.getElementById("fb74home"),base=document.getElementById("fbBase");
+ var h=(base&&getComputedStyle(base).display!=="none")?"":bannerHTML();if(!h){if(el)el.remove();return}
+ if(!el){el=document.createElement("div");el.id="fb74home";el.className="f149keep";el.style.order="-25";tb.insertBefore(el,tb.firstChild)}
+ if(el.dataset.sig!==h){el.innerHTML=h;el.dataset.sig=h}}
+document.addEventListener("click",function(ev){var t=ev.target;if(t&&t.closest&&t.closest("[data-msban],[data-msopen]"))setTimeout(function(){try{homeBan()}catch(e){}},0)});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&CEL){ev.preventDefault();CEL=null;celDraw()}});
 function bannerHTML(){var keys=P().msBanner||[];if(!keys.length)return "";var L=mine().filter(function(a){return keys.indexOf(a.key)>=0});if(!L.length)return "";
- return '<div class="fb-card ms-ban"><div class="fb-kick">'+(L.length>1?L.length+" new milestones":"New milestone")+'</div>'+L.slice(0,3).map(function(a){return '<div class="ms-bi"><b>'+esc(a.title)+'</b><span class="muted small">'+esc(a.desc)+'</span></div>'}).join("")+(L.length>3?'<span class="muted small">and '+(L.length-3)+' more</span>':'')+'<div class="row"><button class="btn sm" type="button" data-msall>See my milestones</button><button class="linkbtn" type="button" data-msban>Got it</button></div></div>'}
+ return '<div class="fb-card ms-ban"><div class="fb-kick">'+(L.length>1?L.length+" new milestones":"New milestone")+'</div>'+L.slice(0,3).map(function(a){return '<div class="ms-bi"><b>'+esc(a.def.goal?"Goal achieved: "+(a.detail||a.title):a.title)+'</b><span class="muted small">'+esc(a.desc)+'</span>'+(a.def.goal?'<button class="btn sm" type="button" data-msopen="'+esc(a.key)+'" style="margin-top:6px">See what\'s next</button>':'')+'</div>'}).join("")+(L.length>3?'<span class="muted small">and '+(L.length-3)+' more</span>':'')+'<div class="row"><button class="btn '+(L.some(function(a){return a.def.goal})?"ghost ":"")+'sm" type="button" data-msall>See my milestones</button><button class="linkbtn" type="button" data-msban>Got it</button></div></div>'}
 /* ---------- member history ---------- */
 var SH=null;
 function historyHTML(){var L=mine().filter(function(a){return a.cat!=="coach"}),T=mine().filter(function(a){return a.cat==="coach"}),c=club(),joined=P().first||(ctxSelf().start);
@@ -11016,6 +11029,7 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.closest)retur
  if(t.closest("[data-msrec]")){CEL=null;celDraw();showTab("engine");scrollTo(0,0);return}
  if(b=t.closest("[data-msgoal]")){var g=(c&&c.gplan||{})[S.uid]||{},k=b.dataset.msgoal;if(k==="inc")P().goalReq={type:"increase",to:(+g.min||2)+1,at:new Date().toISOString()};if(k==="ask")P().goalReq={type:"ask",at:new Date().toISOString()};if(k==="new"){save();CEL=null;celDraw();if(window.FH75)FH75.openGoalSheet();return}
   save();CEL=null;celDraw();toast(k==="keep"?"Goal kept":k==="new"?"Pick what you want next":"Sent to your coach",k==="keep"?"Keep going. It's on your board.":k==="new"?"Choose on Home and your coach will set it up with you.":"They'll agree the next target with you.");if(k==="new"){showTab("today");scrollTo(0,0)}return}
+ if(b=t.closest("[data-msopen]")){var ao=mine().filter(function(x){return x.key===b.dataset.msopen})[0];if(ao){P().msBanner=(P().msBanner||[]).filter(function(k){return k!==ao.key});save();CEL=ao;celDraw();try{FHB49.drawBase()}catch(er){}}return}
  if(t.closest("[data-msall]")){showTab("mylib");try{FH72.section("milestones")}catch(er){}scrollTo(0,0);return}
  if(t.closest("[data-msban]")){P().msBanner=[];save();try{FHB49.drawBase()}catch(er){}var bb=document.getElementById("pbBoard");if(bb)bb.dataset.sig="";return}
  if(b=t.closest("[data-msshare]")){var a=mine().filter(function(x){return x.key===b.dataset.msshare})[0];if(!a)return;SH=a;var el=document.getElementById("msSh");if(!el){el=document.createElement("div");el.id="msSh";document.body.appendChild(el)}el.innerHTML=shareHTML(a);return}
@@ -11051,7 +11065,7 @@ var css=document.createElement("style");css.textContent=
  ".ms-cr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line)}.ms-cr>div{flex:1;min-width:200px;display:flex;flex-direction:column}.ms-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ms-cr em{font-style:normal;font-weight:800;font-size:13px}.ms-cm{flex-basis:100%;display:flex;gap:8px}.ms-cm input{flex:1}#msOver{display:flex;flex-direction:column;gap:4px}.ms-pm{display:flex;flex-direction:column;gap:6px}"+
  ".ms-def{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.ms-def>div{flex:1;min-width:200px;display:flex;flex-direction:column}.ms-std{margin-top:8px}.chip.imp3{border-color:rgba(232,223,200,.5)}.rv-ms{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 12px;border-radius:12px;background:rgba(232,223,200,.08)}#hubmsBody>*{grid-column:1/-1}";
 document.head.appendChild(css);
-window.FH74={mine:mine,forMember:forMember,historyHTML:historyHTML,bannerHTML:bannerHTML,profile:profile,ptContext:ptContext,DEFS:DEFS,recentFor:recentFor,compute:compute,ctxSelf:ctxSelf};
+window.FH74={arriving:arriving,mine:mine,forMember:forMember,historyHTML:historyHTML,bannerHTML:bannerHTML,profile:profile,ptContext:ptContext,DEFS:DEFS,recentFor:recentFor,compute:compute,ctxSelf:ctxSelf};
 })();
 /* v390 (Council C-023 proposal e, Steve's yes 15 Nov 2026 14:37): milestones are private. Club-awarded milestones show on the club page
    only for members who switch this on, under My milestones on the Training Index (off by default; the member can change it any time). */
@@ -18001,6 +18015,13 @@ var R=[
 
 ];
 /* ---------- state ---------- */
+/* v460 calm (Tester, 29 Dec 2026): a button tip waits while the screen's guide strip is showing or about to show, so there is still one prompt at a time.
+   The tip is not marked as seen, so it comes the next time the button is tapped once the strip has gone. */
+function stripShowing(){try{var s=document.querySelector("section[id^=tab-]:not([hidden]) > .g158chip");if(s&&s.getBoundingClientRect().height>0)return true;
+  /* Tester, 29 Dec 06:32: the tap that sets off a tip can also open a new screen, whose strip is drawn a moment later. So this is asked
+     after the tap has landed (60 ms), about the screen now showing, and it also counts a strip that is due but not drawn yet. */
+  var tb=visTab(),g8=window.FH158,s8=g8&&g8.state(),p8=P();
+  return !!(g8&&s8&&p8.onboarded&&g8.GD.some(function(g){return g.tab===tb&&!s8.done[g.id]&&!s8.skip[g.id]&&(document.body.classList.contains("hubview")===(g.tab.indexOf("hub")===0))}))}catch(x){return false}}
 function mode(){var m=P().tipsMode;return m==="off"||m==="screens"?m:"all"}
 function seen(){var p=P();if(!p.tipsSeen)p.tipsSeen={};return p.tipsSeen}
 function save(){try{profChanged()}catch(x){}}
@@ -18044,7 +18065,7 @@ document.addEventListener("click",function(ev){
  for(var i=0;i<R.length;i++){var r=R[i];
   if(r[1]&&r[1]!=="*"&&r[1].split("|").indexOf(tab)<0)continue;
   var ok=r[2]===""?(b.hasAttribute("data-wlopen")):r[2].test(lab);if(!ok)continue;
-  if(!seen()["c:"+r[0]]){setTimeout(function(k,tx){show("c:"+k,"Tip","",tx,12000)}.bind(null,r[0],r[3]),30)}
+  if(!seen()["c:"+r[0]]){setTimeout(function(k,tx){if(stripShowing())return;show("c:"+k,"Tip","",tx,12000)}.bind(null,r[0],r[3]),60)}
   return}
 },true);
 /* ---------- screens ---------- */
@@ -18052,6 +18073,11 @@ var last="",pend=0;
 function screenTip(){var t=visTab();if(!t||t===last)return;last=t;
  if(mode()==="off"||!ready()||blocked())return;
  var d=SCR[t];if(!d||seen()["s:"+t])return;
+ /* v460 calm (Steve, 28 Dec 2026): one help prompt at a time. Where this screen offers its guide in the slim strip
+    ("New here? A 2-minute guide to this screen."), that strip is the prompt and this bubble, which sits over the page, stays away,
+    also after "Not now" or once the guide is done: the person has answered, so they are not asked again a second way. */
+ try{var s8=window.FH158,p8=(typeof S!=="undefined"&&S.profile)||{};
+   if(s8&&p8.onboarded&&FH158.GD.some(function(g){return g.tab===t&&(document.body.classList.contains("hubview")===(g.tab.indexOf("hub")===0))})){last="";return}}catch(x){}
  if(document.activeElement&&/^(input|textarea|select)$/i.test(document.activeElement.tagName))return;
  show("s:"+t,"New here",d[0],d[1],20000)}
 var st=showTab;showTab=function(t){var r=st.apply(this,arguments);try{clearTimeout(pend);pend=setTimeout(screenTip,450)}catch(x){}return r};
@@ -22245,8 +22271,14 @@ function myCases(){var L=casesFor("m",S.uid).map(function(c){return {c:c,me:true
 function homeCard(){var tb=document.getElementById("tab-today");if(!tb||!club())return;var L=K.feat("injury")?myCases():[],el=document.getElementById("fb196");if(!L.length){if(el)el.remove();return}
  var h=L.map(function(o){var c=o.c,p=plan(c),nm=o.me?"you":o.k.first,d=p.d;
   var nudge=d>=28&&!c.sf?'<p class="small" style="margin:6px 0 0"><b>Still having symptoms after 4 weeks?</b> Book an appointment with '+(o.me?'your':'their')+' GP.</p>':d>=14&&!c.sf?'<p class="small" style="margin:6px 0 0"><b>Not getting better after 2 weeks?</b> Call NHS 111.</p>':d<1?'<p class="small" style="margin:6px 0 0"><b>Today:</b> get '+(o.me?'checked':o.k.first+' checked')+' by NHS 111 or a healthcare professional within 24 hours.</p>':'';
-  return '<span class="label">Head injury: return to sport</span><h2 style="font-size:20px">'+(o.me?"You":e(o.k.first))+': '+e(p.t)+'</h2><p class="small" style="margin:6px 0 0">'+e(p.x)+'</p>'+nudge+
-   (p.k!=="clear"&&p.k!=="done"?'<div class="row" style="margin-top:8px;align-items:flex-end"><div class="field"><label class="label" for="i196sf'+e(c.id)+'">No symptoms at rest since</label><input type="date" id="i196sf'+e(c.id)+'" min="'+e(c.d0)+'" max="'+escA(TODAY)+'" value="'+e(c.sf?c.sf.d:"")+'"></div><button class="btn sm" type="button" data-i196sf="'+e(c.id)+'">Save</button>'+(c.sf?'<button class="linkbtn" type="button" data-i196back="'+e(c.id)+'">Symptoms came back</button>':'')+'</div>':'')+
+  return '<span class="label">Head injury: return to sport</span><h2 style="font-size:20px">'+(o.me?"You":e(o.k.first))+': '+e(p.t)+'</h2>'+
+   /* v460 calm: the stage (heading) and any "get checked" line stay in view; the explanation and the date box fold under one line.
+      Legal PA, 29 Dec 2026: a "get checked", "see a doctor" or 999 line is never inside the fold at any stage. So the first-24-hours
+      text ("get checked ... Not alone tonight") and the cleared text ("Any symptom coming back: stop") stay in view; only the
+      light-activity and full-contact explanations (dates and the 14-day rule) fold. */
+   (p.k!=="light"&&p.k!=="contact"?'<p class="small" style="margin:6px 0 0">'+e(p.x)+'</p>':'')+nudge+
+   (p.k==="clear"||p.k==="done"?'':'<details class="small i196more" style="margin-top:6px"'+(document.querySelector("#fb196 .i196more[open]")?" open":"")+'><summary>'+(p.k==="light"||p.k==="contact"?"What this means, and log symptoms":"Log symptoms")+'</summary>'+(p.k==="light"||p.k==="contact"?'<p class="small" style="margin:6px 0 0">'+e(p.x)+'</p>':''))+
+   (p.k!=="clear"&&p.k!=="done"?'<div class="row" style="margin-top:8px;align-items:flex-end"><div class="field"><label class="label" for="i196sf'+e(c.id)+'">No symptoms at rest since</label><input type="date" id="i196sf'+e(c.id)+'" min="'+e(c.d0)+'" max="'+escA(TODAY)+'" value="'+e(c.sf?c.sf.d:"")+'"></div><button class="btn sm" type="button" data-i196sf="'+e(c.id)+'">Save</button>'+(c.sf?'<button class="linkbtn" type="button" data-i196back="'+e(c.id)+'">Symptoms came back</button>':'')+'</div></details>':'')+
    '<details class="small" style="margin-top:6px"><summary>Warning signs: call 999</summary><ul style="margin:4px 0 0 18px;padding:0">'+RED.map(function(r){return '<li>'+e(r)+'</li>'}).join("")+'</ul></details>'}).join('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">');
  if(!el){el=document.createElement("div");el.id="fb196";el.className="fb-card f149keep";el.style.order="-19";tb.insertBefore(el,tb.firstChild)}var ae=document.activeElement;if(ae&&el.contains(ae))return;if(el.dataset.sig!==h){el.innerHTML=h;el.dataset.sig=h}}
 /* ---------- health and emergency details (Family page, per child) ---------- */
@@ -25287,7 +25319,7 @@ document.addEventListener("change",function(ev){var t=ev.target;if(!t||!t.datase
  if(t.dataset.h233full){H().mode=t.checked?"full":"simple";save();EDIT=false;paint();try{window.scrollTo(0,0)}catch(x){}}});
 var css=document.createElement("style");css.textContent=
 /* simple mode: only My page, the head-injury card, an active Fight camp and the install suggestion stay on Today */
-"#tab-today.s233>*:not(#h233):not(#fb196):not(#fb154.camp233):not(.in179):not(#d226):not(style):not(script){display:none!important}"+
+"#tab-today.s233>*:not(#h233):not(#fb196):not(#fb74home):not(#fb154.camp233):not(.in179):not(#d226):not(style):not(script){display:none!important}"+
 "#tab-today.s233 #d226{display:flex!important;flex-direction:column;gap:14px;grid-template-columns:none!important}#tab-today.s233 #d226>*:not(#fb196):not(#d226l){display:none!important}"+
 "#tab-today.s233 #d226l{display:block!important}#tab-today.s233 #d226l>*:not(#fb154.camp233){display:none!important}#tab-today.s233 #d226:not(:has(#fb196,#fb154.camp233)){display:none!important}"+
 "#tab-today.s233.x139>#fb139,#tab-today.s233.x139 #d226,#tab-today.s233.x139 #d226>#fb139,#tab-today.s233.x34>#trkCard,#tab-today.s233.x34 #trkCard{display:block!important}"+
@@ -28541,6 +28573,26 @@ document.addEventListener("click",function(ev){var t=ev.target;if(!t||!t.closest
 document.addEventListener("keydown",function(ev){if(ev.key!=="Escape")return;if(st){ev.preventDefault();close()}else if(allOpen){ev.preventDefault();allClose()}});
 setInterval(tick,1500);setTimeout(tick,600);
 return {on:on,open:open,add:add,pay:pay,bookings:bookings,booker:function(){return mine()&&!on("train")},allOpen:function(){return allOpen},state:function(){return st?st.k:null},mine:mine}})();
+
+/* fh274 CALM (v460; Steve, 28 Dec 2026: "calm it down" is stage 1 of the Polish Plan v2).
+   Layout only, no data. Four small things:
+   1. MESSAGES READ ACROSS, NOT DOWN. The pop-up message (.toast) was pinned by its left edge to the middle of the screen, so on a
+      phone it could only ever be half the screen wide and a two-line note came out one word per line. It now spans the screen
+      with a 16px margin, title above the note, and sits clear of the demo strip.
+   2. CLUB SIDE HEADER ON A PHONE. Smaller logo, and no "Back / Club side" row on the club Overview (it is the top screen and the
+      Member / Club side switch is right above it). Other club screens keep their Back row.
+   3. Help prompts and the goal pop-up are handled where they live (fh148, fh74); the head-injury card in fh196. */
+(function(){
+var css=document.createElement("style");css.id="fb274css";css.textContent=
+"#toast.toast{left:16px;right:16px;width:fit-content;max-width:min(520px,calc(100% - 32px));margin-inline:auto;transform:none;flex-direction:column;gap:2px;align-items:flex-start}"+
+"#toast.toast.show{animation:tin274 .22s ease-out}@keyframes tin274{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}"+
+"@media (prefers-reduced-motion:reduce){#toast.toast.show{animation:none}}"+
+"body:has(#fbDemoBar:not([hidden])) #toast.toast{bottom:calc(136px + env(safe-area-inset-bottom,0px))}"+
+"@media (max-width:520px){body.hubview:not(.fb-desk) header.top .club-logo{width:40px;height:40px}"+
+"body.hubview:not(.fb-desk):has(#tab-hubover:not([hidden])) #navBar{display:none}}";
+document.head.appendChild(css);
+window.FH274={v:1};
+})();
 
 /* FighterBase v44: always a way back, always a next step. */
 var N31=N31||false;
