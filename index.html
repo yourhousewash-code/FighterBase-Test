@@ -28989,9 +28989,9 @@ function ask(gid){var G=gyms();if(!G.length){sheet('<h2>Where did you train?</h2
  sheet('<p class="k284">'+e(g.name)+'</p><h2>What was this session?</h2>'+(l?'<button type="button" class="btn gold w284" data-t284="last" data-g="'+e(g.id)+'">Same as last time: '+e(kind(l.s))+(+l.s.mins?", "+(+l.s.mins)+" min":"")+'</button><p class="k284">Last here: '+e(when(l.k))+'</p>':'')+
   '<div class="g284">'+types().map(function(t){return '<button type="button" class="btn ghost" data-t284="'+e(t)+'" data-g="'+e(g.id)+'">'+e(t)+'</button>'}).join("")+'</div><button type="button" class="linkbtn" data-x284>Not now</button>',"What was this session?")}
 async function save(gid,t){var g=gyms().filter(function(x){return x.id===gid})[0];if(!g)return;var l=lastAt(g),src=t==="last"&&l?l.s:null;
- var s={sport:src?src.sport:(t==="Weights"?"Strength":t==="Cardio"||t==="Fitness"||t==="Other"?"General":t),type:src?src.type:(t==="Weights"?"Strength":t==="Cardio"?"Cardio":t==="Fitness"?"Conditioning":t==="Other"?"Session":"Training"),mins:src?+src.mins||60:60,rpe:null,club:!!g.club,notes:"",t:""};
+ var s={sport:src?src.sport:(t==="Weights"?"Strength":t==="Cardio"||t==="Fitness"||t==="Other"?"General":t),type:src?src.type:(t==="Weights"?"Strength":t==="Cardio"?"Cardio":t==="Fitness"?"Conditioning":t==="Other"?"Session":"Training"),mins:src?+src.mins||60:60,rpe:null,club:!!g.club,notes:"",t:"",at:Date.now()};
  if(!g.club){s.loc=g.id;s.locName=g.name}
- var ok=await editDay(TODAY,function(d){d.sessions=d.sessions||[];var open=d.sessions.filter(function(q){return g.club&&q.club&&q.type==="Open mat / own training"&&!q.answered})[0];if(open){open.sport=s.sport;open.type=s.type;open.mins=s.mins;open.answered=1}else d.sessions.push(s);d.trained=true});
+ var ok=await editDay(TODAY,function(d){d.sessions=d.sessions||[];var open=d.sessions.filter(function(q){return g.club&&q.club&&q.type==="Open mat / own training"&&!q.answered})[0];if(open){open.sport=s.sport;open.type=s.type;open.mins=s.mins;open.answered=1;open.at=s.at}else d.sessions.push(s);d.trained=true});
  close();if(ok){toast("Saved",kind(s)+" at "+g.name);try{renderAll()}catch(x){}paint()}}
 
 /* ---------- recap: a few animated cards, skip at any time ---------- */
@@ -29030,7 +29030,7 @@ function put(tab,id,html,order){var t=document.getElementById(tab);if(!t||t.hidd
  if(!el||el.parentNode!==t){if(el)el.remove();el=document.createElement("div");el.id=id;el.className="f149keep";t.appendChild(el)}
  el.style.order=order;if(el._h!==html){el.innerHTML=html;el._h=html}}
 function playBtn(k,l){return '<button type="button" class="pr284" data-r284="'+k+'"><span aria-hidden="true">▶</span> Play my '+l+' recap</button>'}
-function trainCard(){var L=sessions(back(30)).slice(-3).reverse(),m=lm(),t=m[TODAY]||{};
+function trainCard(){var L=sessions(back(30)).sort(function(a,b){return a.k===b.k?((+a.s.at||0)-(+b.s.at||0))||a.i-b.i:a.k<b.k?-1:1}).slice(-3).reverse(),m=lm(),t=m[TODAY]||{};
  var open=clubName()&&(t.sessions||[]).some(function(q){return q.club&&q.type==="Open mat / own training"&&!q.answered&&!+q.mins});
  return '<section class="fb-card t284">'+(open?'<p class="k284">You were at '+e(clubName())+' today</p><button type="button" class="btn gold w284" data-a284="club">What was this session?</button>':'<h3>Your sessions</h3>')+
   (L.length?'<ul>'+L.map(function(x){return '<li><b>'+e(kind(x.s))+'</b><span>'+e(when(x.k)+" · "+where(x.s))+'</span></li>'}).join("")+'</ul>':'<p class="k284">Sessions at your gyms show here.</p>')+
