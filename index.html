@@ -29103,7 +29103,7 @@ window.FH284=FH284;
 /* FighterBase v472: "Do you want to set another goal? Yes" lets the member set the goal themselves (Steve, 1 Jan 2027 18:46).
    Type, number and date are theirs. Saved as their own milestone (fh185); a weight target is also the body goal (fh182), adults only,
    with the same healthy-range floor as the goals page. The coach hears nothing unless "Tell my coach" is ticked (off to start),
-   and a weight figure is never put in that message. */
+   and when it is ticked the coach gets the actual goal, weight figure included (Steve, 1 Jan 19:08). */
 (function(){
 function P(){return (typeof S!=="undefined"&&S.profile)||{}}
 function e(s){return esc(String(s==null?"":s))}
@@ -29124,7 +29124,7 @@ function html(){var types=TY.filter(function(t){return t[0]!=="weight"||adult()}
  return '<div class="gr-tour g285" role="dialog" aria-modal="true" aria-label="Set your goal"><div class="gr-tc"><span class="gr-step">Your next goal</span><h2>Set your goal</h2>'+
  '<div class="chips">'+types.map(function(t){return '<button type="button" class="chip" data-g285ty="'+t[0]+'" aria-pressed="'+(G.type===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>'+body+
  (G.type&&G.type!=="freq"?'<div class="field"><span class="label">By when?</span><div class="chips">'+BY.map(function(b){return '<button type="button" class="chip" data-g285by="'+b[0]+'" aria-pressed="'+(G.byk===b[0])+'">'+b[1]+'</button>'}).join("")+'</div>'+(G.byk==="date"?'<input type="date" id="g285d" aria-label="Goal date" value="'+e(G.date)+'" min="'+escA(TODAY)+'">':'')+'</div>':'')+
- (G.type&&linked()?'<label class="g285-tell"><input type="checkbox" id="g285c"'+(G.tell?" checked":"")+'> Tell my coach about this goal'+(G.type==="weight"?' (not the weight figure)':'')+'</label>':'')+
+ (G.type&&linked()?'<label class="g285-tell"><input type="checkbox" id="g285c"'+(G.tell?" checked":"")+'> Tell my coach. They see the goal'+(G.type==="weight"?', including the weight,':'')+' and the date.</label>':'')+
  '<p class="g285-err" role="alert">'+e(G.err)+'</p><div class="row" style="justify-content:space-between"><button class="linkbtn" type="button" data-g285x>Cancel</button><button class="btn gold" type="button" data-g285save'+(G.type?"":" disabled")+'>Save my goal</button></div></div></div>'}
 function draw(){var el=document.getElementById("g285");if(!G){if(el)el.remove();return}if(!el){el=document.createElement("div");el.id="g285";document.body.appendChild(el)}el.innerHTML=html()}
 function read(){if(!G)return;var v=function(id){return document.getElementById(id)};if(v("g285w"))G.kg=v("g285w").value;if(v("g285t"))G.text=v("g285t").value;if(v("g285d"))G.date=v("g285d").value;if(v("g285c"))G.tell=v("g285c").checked}
@@ -29143,7 +29143,7 @@ function save(){var by=G.type==="freq"?addDays(TODAY,G.len*7):byDate(),m={id:"ms
  (p.myms=p.myms||[]).push(m);
  if(G.type==="freq")try{var t=FBE.eg().train;t.mode="count";t.n=G.per}catch(x){}
  var tell=G.tell&&linked();
- if(tell){var label=G.type==="weight"?"A weight goal":m.title;p.goalReq={type:"new",list:[label],note:by?"By "+new Date(by+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"",at:new Date().toISOString()}}
+ if(tell){p.goalReq={type:"new",list:[m.title],note:by?"By "+new Date(by+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"",at:new Date().toISOString()}}
  G=null;draw();try{profChanged()}catch(x){}try{window.save&&window.save()}catch(x){}
  toast("Goal saved",tell?"Your coach will see it.":"Only you can see it.");try{FHB49.drawBase()}catch(x){}try{FHB49.engPage()}catch(x){}}
 document.addEventListener("click",function(ev){var t=ev.target;if(!G||!t.closest)return;var b;
