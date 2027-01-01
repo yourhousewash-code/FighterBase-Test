@@ -5689,7 +5689,7 @@ function arrive(classId,label,src,note){var c=club();if(!c)return;src=src||"memb
  cur.clubCheckin=true;
  try{renderCheckin()}catch(e){}markDirty();try{profChanged()}catch(e){}
  var how=src==="geo"?"Attendance detected":"Attendance confirmed";
- toast(ex?"Already recorded":(how+(label?": "+label:"")),ex?"One visit counts once.":"at "+c.name+". You can correct it any time.");try{scheduleLeague()}catch(e){}
+ /* v477: on Today the ring corner says it, so no pop-up repeating it */if(ex||!(window.FH287&&FH287.shows()))toast(ex?"Already recorded":(how+(label?": "+label:"")),ex?"One visit counts once.":"at "+c.name+". You can correct it any time.");try{scheduleLeague()}catch(e){}
  if(first)try{pushClubEvent("was at "+(label||"the club"))}catch(e){}
  sheet.hidden=true;draw()}
 function hm(t){var p=String(t||"").split(":");return (+p[0]||0)*60+(+p[1]||0)}
@@ -18918,7 +18918,7 @@ var GD=[
  /* v417 (FB-084, Help moved into the header; A-087: every feature gets its tour step) */
  ["css:#hdr267help","Help, at the top of every page","Tap Help on any page to see how that page works, take a guided tour, report a problem or ask a question."],
  /* v422 (FB-084 part 2, the hero card; A-087) */
- ["css:#h268","Your next step","This card shows the one thing to do next: book a class, check in, log today's session, or that you're up to date. It changes as you go, so you never have to look for it."],
+ ["css:#y287","Your next step","This card shows the one thing to do next: book a class, check in, log today's session, or that you're up to date. It changes as you go, so you never have to look for it."],
  ["^check-in$","Log in one tap","Training, Food and Check-in log your day in a tap. Skip anything you don't track.",1],
  ["^main event","Your week against last week","This card compares your week with last week. Missing a day is never marked against you."],
  ["^edit my page$","You choose what shows","Choose which cards Today shows, including hiding weight or calories. You can bring them back any time."]]},
@@ -29189,6 +29189,81 @@ var css=document.createElement("style");css.textContent=
 "@media (prefers-reduced-motion:reduce){.gr-tc.c286,.e286,.t286,.r286{animation:none}}";
 document.head.appendChild(css);
 })();
+
+/* FighterBase v477: the ring corner on Today (Steve, 1 Jan 2027 20:01, design from Alfred 20:05). One message: what matters now.
+   It REPLACES the class card (#h268) and the "From your corner" tip (#c233_tip), so nothing is said twice; the choice of what to say
+   is still FH268.state(). "It logs itself" is only said where that is true: the phone app (window.FBGeo) with Automatic attendance on.
+   The demo shows that app experience and plays the arrival without saving anything. */
+var FH287=(function(){
+var shown=false,walked=false,wasIn=false;
+function P(){return (typeof S!=="undefined"&&S.profile)||{}}
+function e(s){return esc(String(s==null?"":s))}
+function club(){try{return (P().clubId&&clubState.club)||null}catch(x){return null}}
+function demo(){return !!document.getElementById("fbDemoBar")}
+function app(){var c=club();return !!(window.FBGeo&&P().autoAtt===true&&c&&c.geo)}
+function hm(ms){var d=new Date(ms);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function day(k){return k===TODAY?"Today":k===addDays(TODAY,1)?"Tomorrow":new Date(k+"T12:00").toLocaleDateString("en-GB",{weekday:"long"})}
+function name(x){return (x&&(x.sport&&x.sport!=="General"?x.sport:(x.title||x.type)))||"Session"}
+function coach(x){try{var t=(FH69.teachers()||[]).filter(function(t){return t.id===x.tid})[0];return t?t.name:(x.coach||"")}catch(z){return x.coach||""}}
+function next(){var c=club();if(!c)return null;var n=new Date(),now=n.getHours()*60+n.getMinutes();for(var i=0;i<8;i++){var k=addDays(TODAY,i),l=[];try{l=classesOn(c,k)}catch(x){}
+ for(var j=0;j<l.length;j++){var p=String(l[j].time||"").split(":");if(!l[j].kids&&(i||(+p[0])*60+(+p[1]||0)>now))return {k:k,x:l[j]}}}return null}
+/* a check-in made in the last three hours: the "You're in" state */
+function arrived(){var a=P().att||{},best=null;Object.keys(a).forEach(function(k){if(k.slice(0,10)===TODAY&&Date.now()-a[k]<3*3600000&&(!best||a[k]>a[best]))best=k});if(!best)return null;
+ var l={};try{l=logMap()[TODAY]||{}}catch(x){}var s=(l.sessions||[]).filter(function(s){return s.cid===best})[0];return s?{s:s,at:a[best]}:null}
+function btn(lab,attr){return '<button type="button" class="y287b" '+attr+'>'+e(lab)+'</button>'}
+function link(lab,attr){return '<button type="button" class="y287l" '+attr+'>'+e(lab)+'</button>'}
+function m(id,k,h,p,act,green){return {id:id,green:!!green,html:'<p class="y287k">'+e(k)+'</p><h2>'+e(h)+'</h2>'+(p?'<p class="y287s">'+e(p)+'</p>':'')+(act||""),long:String(h).length>13}}
+function inMsg(nm,at,extra){var c=club()||{};return m("in","You're in",nm+" logged","Checked in at "+(c.name||"your club")+", "+at+".",'<div class="y287pill ok">✓ Counts towards your week</div>'+link("Not right? Change it",extra||'data-goto="train"'),1)}
+function watch(o,extra){var c=club()||{},t=name(o.x);return m("watch","From your corner",t+" at "+o.x.time,(o.k===TODAY?"":day(o.k)+". ")+"Just walk in. It logs itself.",'<div class="y287pill"><i></i>Watching for '+e(c.name||"your club")+'</div>'+link("Log something by hand",'data-goto="train" data-h268log')+(extra||""))}
+function message(){var st=FH268.state(),o=st.o,c=club();
+ if(demo()&&c){var n=next();if(n){if(walked){var q=String(n.x.time).split(":");return inMsg(name(n.x),hm(new Date(2000,0,1,+q[0],(+q[1]||0)-4).getTime()),'data-y287back')}return watch(n,link("Demo: show me arriving","data-y287walk"))}}
+ var a=arrived();if(a)return inMsg(name(a.s),hm(a.at));
+ var x=o&&o.x,t=o?name(x):"",when=o?[day(o.k)+" "+x.time,coach(x)].filter(Boolean).join(" · "):"";
+ if(st.id==="logclass")return m(st.id,"Class finished","Log your "+t,"So it counts towards your week.",btn("Log it",'data-goto="train" data-h268log'));
+ if((st.id==="auto"||st.id==="booked")&&o.k===TODAY&&app())return watch(o);
+ if(st.id==="checkin"||(st.id==="auto"&&c&&c.geo))return m("checkin","From your corner",t+" at "+x.time,"Booked. Check in when you're at the gym.",btn("Check in",'data-glocate')+'<p class="y287n">Your location is used once.</p>');
+ if(st.id==="inclass")return m(st.id,"Checked in",t,"Log it after class and it counts towards your week.","",1);
+ if(st.id==="booked"||st.id==="auto")return m(st.id,"Your next class",t,when,btn("View booking",'data-goto="clubpage"'));
+ if(st.id==="first"||st.id==="book")return m(st.id,st.id==="first"?"Your first class":"Next class",t+" at "+x.time,when,btn("Book a class",'data-rsvp="'+e(o.key)+'"')+link("Log something by hand",'data-goto="train" data-h268log'));
+ if(st.id==="done"){var l={};try{l=logMap()[TODAY]||{}}catch(z){}var s=(l.sessions||[]).slice(-1)[0],tip=document.querySelector("#c233_tip .cwq");
+  return m("done","Done for today",name(s)+" logged",tip?tip.textContent:"Rest and refuel.",o?link("Next class: "+t+", "+day(o.k)+" "+x.time,'data-goto="clubpage"'):link("See your progress",'data-goto="stats"'),1)}
+ return m("log","From your corner","Trained today?","Log it and it counts towards your week.",btn("Log a session",'data-goto="train" data-h268log')+(c?"":link("Find your club",'data-goto="club"')))}
+function art(){var R="",C=[["#C81E3A","#ff8fa0",8,38,10],["#E9E4DA","#fff",84,84,16],["#2A5BD7","#9db8ff",166,130,10]];
+ C.forEach(function(r,i){[[-10,164,"l"],[400,226,"r"]].forEach(function(s){var d="M"+s[0]+" "+r[2]+" Q"+(s[0]+s[1])/2+" "+((r[2]+r[3])/2+4)+" "+s[1]+" "+r[3];
+  R+='<g class="rp '+s[2]+' r'+i+'"><path d="'+d+'" stroke="#000" stroke-opacity=".6" stroke-width="'+(r[4]+3)+'" fill="none" transform="translate(0 3)"/><path d="'+d+'" stroke="'+r[0]+'" stroke-width="'+r[4]+'" fill="none"/><path d="'+d+'" stroke="'+r[1]+'" stroke-width="'+r[4]*.18+'" stroke-opacity=".85" fill="none" transform="translate(0 '+(-r[4]*.4)+')"/>'+(i===1?'<text x="'+(s[2]==="l"?78:312)+'" y="'+(r[2]+3)+'" text-anchor="middle" dominant-baseline="central">FIGHTERBASE</text>':'')+'</g>'})});
+ return '<svg class="y287art" viewBox="0 0 390 372" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><radialGradient id="y7s" cx=".5" cy=".18" r=".62"><stop offset="0" stop-color="#F7E7C0" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="y7g" cx=".5" cy=".22" r=".6"><stop offset="0" stop-color="#46B985" stop-opacity=".5"/><stop offset="1" stop-color="#46B985" stop-opacity="0"/></radialGradient><radialGradient id="y7r" cx="0" cy=".3" r=".6"><stop offset="0" stop-color="#C81E3A" stop-opacity=".5"/><stop offset="1" stop-color="#C81E3A" stop-opacity="0"/></radialGradient><radialGradient id="y7b" cx="1" cy=".3" r=".6"><stop offset="0" stop-color="#2A5BD7" stop-opacity=".5"/><stop offset="1" stop-color="#2A5BD7" stop-opacity="0"/></radialGradient><linearGradient id="y7p" x1="0" x2="1"><stop offset="0" stop-color="#6d1524"/><stop offset=".3" stop-color="#23242b"/><stop offset=".5" stop-color="#3a3c46"/><stop offset=".72" stop-color="#1d1f27"/><stop offset="1" stop-color="#2c55bd"/></linearGradient><linearGradient id="y7f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5f6e" stop-opacity=".7"/><stop offset="1" stop-color="#0b0c10" stop-opacity="0"/></linearGradient></defs>'+
+ '<rect width="390" height="372" fill="url(#y7r)"/><rect width="390" height="372" fill="url(#y7b)"/><rect class="spot" width="390" height="372" fill="url(#y7s)"/><rect class="glow" width="390" height="372" fill="url(#y7g)"/><path d="M195 158 L470 262 V372 H-80 V262Z" fill="url(#y7f)"/><path d="M-80 262 L195 158 L470 262" fill="none" stroke="#C9CCD6" stroke-opacity=".35" stroke-width="1.5"/><circle class="ring" cx="195" cy="84" r="60" fill="none" stroke="#6fd9a8" stroke-width="3"/>'+R+
+ '<g class="post"><rect x="188" y="2" width="14" height="164" rx="3" fill="#44474f"/><ellipse cx="195" cy="5" rx="12" ry="4.5" fill="#6b6e78"/><rect x="160" y="18" width="70" height="132" rx="13" fill="url(#y7p)"/><path d="M170 26V142M220 26V142" stroke="#fff" stroke-opacity=".16" stroke-dasharray="3 4"/><image href="'+escA(window.FB_LOGO_S||"")+'" x="165" y="54" width="60" height="60"/></g></svg>'}
+function paint(){try{var tab=document.getElementById("tab-today");if(!tab||tab.hidden)return;var el=document.getElementById("y287"),old=document.getElementById("h268");
+ var on=!!(old&&window.FH268)&&!(document.body.classList.contains("s273book")&&/^(log|logclass|done)$/.test(old.getAttribute("data-h268")));
+ document.body.classList.toggle("c287",on);if(!on){if(el)el.remove();return}
+ if(!el){el=document.createElement("section");el.id="y287";el.className="f149keep"+(shown?"":" enter");el.setAttribute("aria-live","polite");el.style.order="-44";el.innerHTML=art()+'<div class="y287c"></div>';var rec=document.getElementById("p284t");if(rec&&rec.parentNode===tab)tab.insertBefore(el,rec.nextSibling);else tab.appendChild(el);shown=true;setTimeout(function(){el.classList.remove("enter")},1600)}
+ var v=message(),c=el.querySelector(".y287c");if(c.dataset.sig!==v.html){c.innerHTML=v.html;c.dataset.sig=v.html;c.className="y287c"+(v.long?" long":"")+(v.green?" green":"");
+  var now=v.id==="in";el.classList.toggle("in",now);if(now&&!wasIn){el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")}wasIn=now;el.dataset.y287=v.id}
+ }catch(x){try{console.warn("y287",x)}catch(_){}}}
+document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;if(t.closest("[data-y287walk]")){walked=true;paint()}else if(t.closest("[data-y287back]")){walked=false;paint()}else setTimeout(paint,300)});
+var css=document.createElement("style");css.textContent=
+"body.c287 #tab-today #h268,body.c287 #tab-today #c233_tip{display:none!important}"+
+"#tab-today#tab-today#tab-today#tab-today#tab-today#tab-today#tab-today.s233>#y287.f149keep{display:block!important}"+
+"#y287{grid-column:1/-1;position:relative;overflow:hidden;width:100%;max-width:400px;justify-self:center;margin:0 auto 20px;border-radius:22px;background:#0B0C10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 14px 34px rgba(0,0,0,.5);text-align:center}"+
+"#y287 .y287art{position:absolute;left:0;top:0;width:100%;height:372px}@media (min-width:700px){#y287 .y287art{height:100%}}#y287 text{font:700 12.5px 'Barlow Condensed',sans-serif;letter-spacing:2.6px;fill:#14161C}"+
+"#y287 .y287c{position:relative;padding:172px 16px 18px;min-height:340px;display:flex;flex-direction:column;align-items:center}"+
+"#y287 .y287k{margin:0;font:700 14px/16px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#E9D9B0}#y287 .green .y287k{color:#6fd9a8}"+
+"#tab-today #y287 h2{margin:6px 0 4px;font:800 40px/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;color:#fff;letter-spacing:0;text-shadow:0 2px 18px rgba(0,0,0,.9);border:0;padding:0}#tab-today #y287 .long h2{font-size:30px}"+
+"#y287 .y287s{margin:0 0 12px;font:500 16px/22px Barlow,sans-serif;color:#D5D6DB;text-shadow:0 1px 8px #000}#y287 .y287n{margin:8px 0 0;font-size:13px;color:#9CA1AD}"+
+"#y287 .y287pill{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:6px 18px;border-radius:999px;background:rgba(20,22,28,.86);border:1px solid #3a3f4c;font:700 15px/1.2 Barlow,sans-serif;color:#F4EFE6}#y287 .y287pill.ok{border-color:#2f7d5c;background:rgba(18,44,34,.9);color:#c9f3df}"+
+"#y287 .y287pill i{width:10px;height:10px;border-radius:50%;background:#F0566D;animation:p287 1.3s ease-in-out infinite}"+
+"#y287 .y287b{width:100%;min-height:48px;border:0;border-radius:12px;background:#C81E3A;color:#fff;font:700 17px/1.2 Barlow,sans-serif;cursor:pointer}"+
+"#y287 .y287l{min-height:44px;margin-top:4px;padding:0 10px;border:0;background:transparent;color:#B4B9C4;font:500 14px/16px Barlow,sans-serif;text-decoration:underline;cursor:pointer}"+
+"#y287 .spot{animation:br287 5s ease-in-out infinite}#y287 .glow{opacity:0;transition:opacity .6s}#y287.in .glow{opacity:.6}#y287 .ring{opacity:0;transform-origin:195px 84px}"+
+"#y287.enter .rp.l{animation:l287 .7s cubic-bezier(.2,.9,.3,1) both}#y287.enter .rp.r{animation:r287 .7s cubic-bezier(.2,.9,.3,1) both}#y287.enter .r1{animation-delay:.12s}#y287.enter .r2{animation-delay:.24s}#y287.enter .post{animation:d287 .7s cubic-bezier(.2,1.3,.4,1) .3s both}"+
+"#y287.hit .ring{animation:g287 1.2s ease-out}#y287.hit .rp{animation:t287 .9s ease-out}#y287.hit .y287pill.ok{animation:d287 .6s .35s both}"+
+"@keyframes br287{50%{opacity:.75}}@keyframes p287{50%{box-shadow:0 0 0 7px rgba(240,86,109,0);transform:scale(1.15)}0%{box-shadow:0 0 0 0 rgba(240,86,109,.5)}}@keyframes l287{from{opacity:0;transform:translateX(-70px)}}@keyframes r287{from{opacity:0;transform:translateX(70px)}}@keyframes d287{from{opacity:0;transform:translateY(-36px)}}@keyframes g287{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(4)}}@keyframes t287{0%,100%{transform:translateY(0)}15%{transform:translateY(7px)}35%{transform:translateY(-5px)}55%{transform:translateY(3px)}75%{transform:translateY(-1px)}}"+
+"@media (prefers-reduced-motion:reduce){#y287 *{animation:none!important;transition:none!important}}";
+document.head.appendChild(css);
+setInterval(paint,1500);[400,1200].forEach(function(n){setTimeout(paint,n)});
+try{var st=showTab;showTab=function(){var r=st.apply(this,arguments);setTimeout(paint,50);return r}}catch(x){}
+return {paint:paint,shows:function(){var t=document.getElementById("tab-today");return !!(t&&!t.hidden&&document.getElementById("y287"))}}})();
 
 /* FighterBase v44: always a way back, always a next step. */
 var N31=N31||false;
