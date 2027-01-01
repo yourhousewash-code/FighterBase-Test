@@ -5754,7 +5754,9 @@ document.addEventListener("change",function(e){if(e.target&&e.target.id==="geoR"
 var prompted="";
 async function auto(){try{var c=club();if(!inClub()||!hasGeo(c)||done()||dismissed()||prompted===TODAY||!navigator.permissions||!sheet.hidden||S.profile.autoAtt!==true)return;
  var st=await navigator.permissions.query({name:"geolocation"});if(st.state!=="granted")return;
- prompted=TODAY;var p=await pos();var d=dist(p.latitude,p.longitude,c.geo.lat,c.geo.lng);if(Math.max(0,d-Math.min(p.accuracy||0,100))>(c.geo.r||100))return;
+ var p=await pos();var d=dist(p.latitude,p.longitude,c.geo.lat,c.geo.lng);if(Math.max(0,d-Math.min(p.accuracy||0,100))>(c.geo.r||100))return;
+ /* v478: only stop looking once they are actually there; a check made at home used to end the day's checking */
+ if(prompted===TODAY)return;prompted=TODAY;
  var m=windowMatches(c),bk=m.filter(function(x){return (S.profile.rsvp||{})[TODAY+"_"+x.id]});
  /* booked class: recorded straight away. No booking: held as unconfirmed, the club is told, the member is asked (FH142). */
  if(bk.length){arrive(bk[0].id,bk[0].time+" "+(bk[0].title||bk[0].name||"Class"),"geo");return}
@@ -24424,13 +24426,14 @@ return {html:html,ask:ask,fake:fake,server:server,live:live}})();
    In a normal browser window.FBGeo does not exist and this module does nothing. No coordinates are stored by this module: the club's place comes from the club
    document and goes straight to the plugin. Nothing here has run on a real phone yet. */
 var FH222=(function(){
-var sig="",wired=false,last={ok:null,at:0,error:null};
+var sig="",wired=false,last={ok:null,at:0,error:null},auth=null;
 function P(){return (typeof S!=="undefined"&&S.profile)||{}}
 function club(){try{return clubState&&clubState.club}catch(x){return null}}
 function G(){return window.FBGeo||null}
 function place(){var c=club(),g=c&&c.geo;if(!c||!g||typeof g.lat!=="number"||typeof g.lng!=="number")return null;return {id:c.id||"club",lat:g.lat,lng:g.lng,r:+g.r||100}}
 function wire(){var B=G();if(!B||wired)return;wired=true;B.on(function(ev){try{if(window.FH173&&ev&&(ev.kind==="enter"||ev.kind==="exit"))FH173.native({kind:ev.kind,at:+ev.at||Date.now()})}catch(x){}})}
 async function sync(){var B=G();if(!B)return "none";wire();
+ try{if(B.auth)auth=await B.auth()}catch(x){auth=null}
  var want=P().autoAtt===true&&P().clubId?place():null,s=want?[want.id,want.lat,want.lng,want.r].join("|"):"";
  if(s===sig)return "same";
  var r=want?await B.setPlace(want):await B.clear();
@@ -24441,7 +24444,7 @@ setInterval(function(){try{sync()}catch(x){}},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)try{sync()}catch(x){}});
 document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("[data-a142auto]"))setTimeout(function(){try{sync()}catch(x){}},400)});
 setTimeout(function(){try{sync()}catch(x){}},3000);
-return {sync:sync,status:function(){return {native:!!G(),registered:!!sig,last:last}}}})();
+return {sync:sync,retry:function(){sig="";return sync()},status:function(){return {native:!!G(),registered:!!sig,auth:auth,last:last}}}})();
 
 /* FighterBase v313 (Steve, 8 Nov 2026): roll and sparring log.
    A short form on Train: rounds, round length, sparring or rolling, partner(s), level, how hard. Partners can be tagged from your gym's members
@@ -29195,12 +29198,27 @@ document.head.appendChild(css);
    is still FH268.state(). "It logs itself" is only said where that is true: the phone app (window.FBGeo) with Automatic attendance on.
    The demo shows that app experience and plays the arrival without saving anything. */
 var FH287=(function(){
-var shown=false,walked=false,wasIn=false;
+var shown=false,walked=false,wasIn=false,asking=false,demoOn=false,perm="";
 function P(){return (typeof S!=="undefined"&&S.profile)||{}}
 function e(s){return esc(String(s==null?"":s))}
 function club(){try{return (P().clubId&&clubState.club)||null}catch(x){return null}}
 function demo(){return !!document.getElementById("fbDemoBar")}
-function app(){var c=club();return !!(window.FBGeo&&P().autoAtt===true&&c&&c.geo)}
+/* v478 (Steve, 1 Jan 20:38): "It logs itself" only when the check really is running; otherwise the switch to turn it on.
+   on = phone app, fence registered, location "Always"; open = browser, location allowed (checks only while FighterBase is open, fh39);
+   off / ask / blocked / pending = not running yet; none = no club place, or a coach (the switch is a member's). */
+function mode(){var c=club();if(!c)return "none";if(demo())return demoOn?"on":"off";
+ try{if(window.FHC&&FHC.isOwner())return "none"}catch(x){}
+ if(!c.geo||typeof c.geo.lat!=="number")return "none";if(P().autoAtt!==true)return "off";
+ if(window.FBGeo){var s={};try{s=FH222.status()}catch(x){}if(s.registered&&s.auth==="always")return "on";
+  return (s.auth==="inuse"||s.auth==="off"||(s.last&&s.last.ok===false))?"blocked":"pending"}
+ return perm==="granted"?"open":perm==="denied"?"blocked":"ask"}
+function askPerm(){try{if(!navigator.permissions)return;navigator.permissions.query({name:"geolocation"}).then(function(r){perm=r.state}).catch(function(){})}catch(x){}}
+/* the line and button shown while the check is not running */
+function sw(md){if(md==="off")return '<button type="button" class="y287w" data-y287ask>Turn on automatic check-in</button>';
+ if(md==="ask")return '<button type="button" class="y287w" data-y287perm>Allow location for automatic check-in</button>';
+ if(md==="pending")return '<p class="y287n">Setting up automatic check-in…</p>';
+ if(md==="blocked"){var why='Allow location for this page in your browser settings.';if(window.FBGeo){var st={};try{st=FH222.status()}catch(x){}why=(st.auth==="inuse"||st.auth==="off")?'In your phone\'s settings, set location for FighterBase to "Allow all the time".':'It couldn\'t start on this phone.'}return '<p class="y287n">Automatic check-in can\'t run. '+why+'</p><button type="button" class="y287w" data-y287retry>Check again</button>'}
+ return ""}
 function hm(ms){var d=new Date(ms);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function day(k){return k===TODAY?"Today":k===addDays(TODAY,1)?"Tomorrow":new Date(k+"T12:00").toLocaleDateString("en-GB",{weekday:"long"})}
 function name(x){return (x&&(x.sport&&x.sport!=="General"?x.sport:(x.title||x.type)))||"Session"}
@@ -29214,20 +29232,26 @@ function btn(lab,attr){return '<button type="button" class="y287b" '+attr+'>'+e(
 function link(lab,attr){return '<button type="button" class="y287l" '+attr+'>'+e(lab)+'</button>'}
 function m(id,k,h,p,act,green){return {id:id,green:!!green,html:'<p class="y287k">'+e(k)+'</p><h2>'+e(h)+'</h2>'+(p?'<p class="y287s">'+e(p)+'</p>':'')+(act||""),long:String(h).length>13}}
 function inMsg(nm,at,extra){var c=club()||{};return m("in","You're in",nm+" logged","Checked in at "+(c.name||"your club")+", "+at+".",'<div class="y287pill ok">✓ Counts towards your week</div>'+link("Not right? Change it",extra||'data-goto="train"'),1)}
-function watch(o,extra){var c=club()||{},t=name(o.x);return m("watch","From your corner",t+" at "+o.x.time,(o.k===TODAY?"":day(o.k)+". ")+"Just walk in. It logs itself.",'<div class="y287pill"><i></i>Watching for '+e(c.name||"your club")+'</div>'+link("Log something by hand",'data-goto="train" data-h268log')+(extra||""))}
-function message(){var st=FH268.state(),o=st.o,c=club();
- if(demo()&&c){var n=next();if(n){if(walked){var q=String(n.x.time).split(":");return inMsg(name(n.x),hm(new Date(2000,0,1,+q[0],(+q[1]||0)-4).getTime()),'data-y287back')}return watch(n,link("Demo: show me arriving","data-y287walk"))}}
+function watch(o,md,extra){var c=club()||{},t=name(o.x),on=md==="on";return m("watch","From your corner",t+" at "+o.x.time,(o.k===TODAY?"":day(o.k)+". ")+(on?"Just walk in. It logs itself after 10 minutes.":"Keep FighterBase open when you arrive and it logs itself."),'<div class="y287pill"><i></i>Watching for '+e(c.name||"your club")+'</div>'+link("Log something by hand",'data-goto="train" data-h268log')+(extra||""))}
+function message(){var st=FH268.state(),o=st.o,c=club(),md=mode();
+ if(asking&&c)return m("ask","Automatic check-in","Turn it on?",((window.FH142&&FH142.disclosure)||"")+(window.FBGeo||demo()?"":" In a browser it only works while FighterBase is open."),btn("Turn it on",demo()?"data-y287demoon":'data-a142auto="on"')+link("Not now","data-y287no"));
+ if(demo()&&c){var n=next();if(n){if(walked){var q=String(n.x.time).split(":");return inMsg(name(n.x),hm(new Date(2000,0,1,+q[0],(+q[1]||0)+10).getTime()),'data-y287back')}
+  if(demoOn)return watch(n,md,link("Demo: show me arriving","data-y287walk"));
+  return m("off","From your corner",name(n.x)+" at "+n.x.time,(n.k===TODAY?"":day(n.k)+". ")+"Automatic check-in is off.",sw(md)+link("Log something by hand",'data-goto="train" data-h268log'))}}
  var a=arrived();if(a)return inMsg(name(a.s),hm(a.at));
  var x=o&&o.x,t=o?name(x):"",when=o?[day(o.k)+" "+x.time,coach(x)].filter(Boolean).join(" · "):"";
  if(st.id==="logclass")return m(st.id,"Class finished","Log your "+t,"So it counts towards your week.",btn("Log it",'data-goto="train" data-h268log'));
- if((st.id==="auto"||st.id==="booked")&&o.k===TODAY&&app())return watch(o);
- if(st.id==="checkin"||(st.id==="auto"&&c&&c.geo))return m("checkin","From your corner",t+" at "+x.time,"Booked. Check in when you're at the gym.",btn("Check in",'data-glocate')+'<p class="y287n">Your location is used once.</p>');
+ if(st.id==="auto"||st.id==="booked"||st.id==="checkin"){var today=o.k===TODAY,d=today?"":day(o.k)+". ",byHand=today?link("Check in now",'data-glocate'):link("View booking",'data-goto="clubpage"');
+  if(md==="on")return watch(o,md);
+  if(md==="open")return watch(o,md,byHand);
+  if(md!=="none")return m("off","From your corner",t+" at "+x.time,d+"Booked."+(md==="off"?" Automatic check-in is off.":""),sw(md)+byHand);
+  if(st.id==="checkin")return m("checkin","From your corner",t+" at "+x.time,"Booked. Check in when you're at the gym.",btn("Check in",'data-glocate')+'<p class="y287n">Your location is used once.</p>')}
  if(st.id==="inclass")return m(st.id,"Checked in",t,"Log it after class and it counts towards your week.","",1);
  if(st.id==="booked"||st.id==="auto")return m(st.id,"Your next class",t,when,btn("View booking",'data-goto="clubpage"'));
- if(st.id==="first"||st.id==="book")return m(st.id,st.id==="first"?"Your first class":"Next class",t+" at "+x.time,when,btn("Book a class",'data-rsvp="'+e(o.key)+'"')+link("Log something by hand",'data-goto="train" data-h268log'));
+ if(st.id==="first"||st.id==="book")return m(st.id,st.id==="first"?"Your first class":"Next class",t+" at "+x.time,when,btn("Book a class",'data-rsvp="'+e(o.key)+'"')+link("Log something by hand",'data-goto="train" data-h268log')+sw(md));
  if(st.id==="done"){var l={};try{l=logMap()[TODAY]||{}}catch(z){}var s=(l.sessions||[]).slice(-1)[0],tip=document.querySelector("#c233_tip .cwq");
   return m("done","Done for today",name(s)+" logged",tip?tip.textContent:"Rest and refuel.",o?link("Next class: "+t+", "+day(o.k)+" "+x.time,'data-goto="clubpage"'):link("See your progress",'data-goto="stats"'),1)}
- return m("log","From your corner","Trained today?","Log it and it counts towards your week.",btn("Log a session",'data-goto="train" data-h268log')+(c?"":link("Find your club",'data-goto="club"')))}
+ return m("log","From your corner","Trained today?","Log it and it counts towards your week.",btn("Log a session",'data-goto="train" data-h268log')+(c?sw(md):link("Find your club",'data-goto="club"')))}
 function art(){var R="",C=[["#C81E3A","#ff8fa0",8,38,10],["#E9E4DA","#fff",84,84,16],["#2A5BD7","#9db8ff",166,130,10]];
  C.forEach(function(r,i){[[-10,164,"l"],[400,226,"r"]].forEach(function(s){var d="M"+s[0]+" "+r[2]+" Q"+(s[0]+s[1])/2+" "+((r[2]+r[3])/2+4)+" "+s[1]+" "+r[3];
   R+='<g class="rp '+s[2]+' r'+i+'"><path d="'+d+'" stroke="#000" stroke-opacity=".6" stroke-width="'+(r[4]+3)+'" fill="none" transform="translate(0 3)"/><path d="'+d+'" stroke="'+r[0]+'" stroke-width="'+r[4]+'" fill="none"/><path d="'+d+'" stroke="'+r[1]+'" stroke-width="'+r[4]*.18+'" stroke-opacity=".85" fill="none" transform="translate(0 '+(-r[4]*.4)+')"/>'+(i===1?'<text x="'+(s[2]==="l"?78:312)+'" y="'+(r[2]+3)+'" text-anchor="middle" dominant-baseline="central">FIGHTERBASE</text>':'')+'</g>'})});
@@ -29238,10 +29262,13 @@ function paint(){try{var tab=document.getElementById("tab-today");if(!tab||tab.h
  var on=!!(old&&window.FH268)&&!(document.body.classList.contains("s273book")&&/^(log|logclass|done)$/.test(old.getAttribute("data-h268")));
  document.body.classList.toggle("c287",on);if(!on){if(el)el.remove();return}
  if(!el){el=document.createElement("section");el.id="y287";el.className="f149keep"+(shown?"":" enter");el.setAttribute("aria-live","polite");el.style.order="-44";el.innerHTML=art()+'<div class="y287c"></div>';var rec=document.getElementById("p284t");if(rec&&rec.parentNode===tab)tab.insertBefore(el,rec.nextSibling);else tab.appendChild(el);shown=true;setTimeout(function(){el.classList.remove("enter")},1600)}
- var v=message(),c=el.querySelector(".y287c");if(c.dataset.sig!==v.html){c.innerHTML=v.html;c.dataset.sig=v.html;c.className="y287c"+(v.long?" long":"")+(v.green?" green":"");
+ askPerm();var v=message(),c=el.querySelector(".y287c");if(c.dataset.sig!==v.html){c.innerHTML=v.html;c.dataset.sig=v.html;c.className="y287c"+(v.long?" long":"")+(v.green?" green":"")+(v.id==="ask"?" ask":"");
   var now=v.id==="in";el.classList.toggle("in",now);if(now&&!wasIn){el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")}wasIn=now;el.dataset.y287=v.id}
  }catch(x){try{console.warn("y287",x)}catch(_){}}}
-document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;if(t.closest("[data-y287walk]")){walked=true;paint()}else if(t.closest("[data-y287back]")){walked=false;paint()}else setTimeout(paint,300)});
+function permNow(){try{navigator.geolocation.getCurrentPosition(function(){perm="granted";paint()},function(e){if(e&&e.code===1)perm="denied";paint()},{timeout:15000})}catch(x){}}
+document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;if(t.closest("[data-y287ask]")){asking=true;paint()}else if(t.closest("[data-y287no]")){asking=false;paint()}else if(t.closest("[data-y287demoon]")){asking=false;demoOn=true;paint()}else if(t.closest("[data-a142auto]")){asking=false;
+ /* in a browser, ask for location now, from the member's own tap */
+ if(!window.FBGeo&&P().autoAtt===true)permNow();setTimeout(paint,600)}else if(t.closest("[data-y287perm]"))permNow();else if(t.closest("[data-y287retry]")){try{if(window.FBGeo)FH222.retry()}catch(x){}setTimeout(paint,800)}else if(t.closest("[data-y287walk]")){walked=true;paint()}else if(t.closest("[data-y287back]")){walked=false;paint()}else setTimeout(paint,300)});
 var css=document.createElement("style");css.textContent=
 "body.c287 #tab-today #h268,body.c287 #tab-today #c233_tip{display:none!important}"+
 "#tab-today#tab-today#tab-today#tab-today#tab-today#tab-today#tab-today.s233>#y287.f149keep{display:block!important}"+
@@ -29253,6 +29280,7 @@ var css=document.createElement("style");css.textContent=
 "#y287 .y287s{margin:0 0 12px;font:500 16px/22px Barlow,sans-serif;color:#D5D6DB;text-shadow:0 1px 8px #000}#y287 .y287n{margin:8px 0 0;font-size:13px;color:#9CA1AD}"+
 "#y287 .y287pill{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:6px 18px;border-radius:999px;background:rgba(20,22,28,.86);border:1px solid #3a3f4c;font:700 15px/1.2 Barlow,sans-serif;color:#F4EFE6}#y287 .y287pill.ok{border-color:#2f7d5c;background:rgba(18,44,34,.9);color:#c9f3df}"+
 "#y287 .y287pill i{width:10px;height:10px;border-radius:50%;background:#F0566D;animation:p287 1.3s ease-in-out infinite}"+
+"#y287 .y287w{width:100%;min-height:48px;margin-top:2px;padding:8px 14px;border:1px solid #E9D9B0;border-radius:12px;background:rgba(20,22,28,.9);color:#F4EFE6;font:700 16px/1.2 Barlow,sans-serif;cursor:pointer}#y287 .ask .y287s{font-size:14px;line-height:20px;text-align:left}"+
 "#y287 .y287b{width:100%;min-height:48px;border:0;border-radius:12px;background:#C81E3A;color:#fff;font:700 17px/1.2 Barlow,sans-serif;cursor:pointer}"+
 "#y287 .y287l{min-height:44px;margin-top:4px;padding:0 10px;border:0;background:transparent;color:#B4B9C4;font:500 14px/16px Barlow,sans-serif;text-decoration:underline;cursor:pointer}"+
 "#y287 .spot{animation:br287 5s ease-in-out infinite}#y287 .glow{opacity:0;transition:opacity .6s}#y287.in .glow{opacity:.6}#y287 .ring{opacity:0;transform-origin:195px 84px}"+
