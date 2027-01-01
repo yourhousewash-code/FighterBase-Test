@@ -5956,7 +5956,8 @@ function get(){try{return localStorage.getItem(KEY)}catch(x){return null}}
 function set(){try{localStorage.setItem(KEY,today())}catch(x){}}
 function reduce(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(x){return false}}
 function gl2(){try{return !!document.createElement("canvas").getContext("webgl2")}catch(x){return false}}
-function forced(){return window.__FB_OPENING===1||location.hash==="#opening"}
+/* v468 (Steve, 1 Jan 2027 09:38: "I want to see the whole thing"): #demo-member-opening or #demo-club-opening plays the opening, then the demo */
+function forced(){return window.__FB_OPENING===1||/^#(demo-[a-z0-9]+-)?opening$/.test(location.hash)}
 function sndOn(){try{var p=(typeof S!=="undefined"&&S)?S.profile:null;return !(p&&p.h233&&p.h233.snd===0)}catch(x){return true}}
 /* what this open gets: "full", "still" (the old opening, first open of the day without WebGL2), or "in" (straight in) */
 function plan(){
@@ -28825,8 +28826,9 @@ window.FH280={run:go,open:open,reveal:reveal};
    Colours are the theme's own (#C81E3A, #A9172F and so on), so fh114 recolours them for the other corners.
    Ghost, link and chip buttons stay as they were. The club's own colours and logos are not touched. */
 (function(){
-var sheen="linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 43%,rgba(255,255,255,0) 56%)";
-var band="linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,0) 34%,rgba(0,0,0,.30) 55%,rgba(0,0,0,.08) 80%,rgba(255,255,255,.14) 100%)";
+/* v467: the light eased behind the lettering (Tester: red corner lettering weakest on the metal) */
+var sheen="linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.13) 43%,rgba(255,255,255,0) 56%)";
+var band="linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,0) 24%,rgba(0,0,0,.30) 55%,rgba(0,0,0,.08) 80%,rgba(255,255,255,.14) 100%)";
 var lit="inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.45)";
 var B="html body .btn.m281:not([disabled])";/* only buttons that are already the theme's own solid colour; any other colour keeps its look */
 var css=document.createElement("style");css.id="fb281css";css.textContent=
