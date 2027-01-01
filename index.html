@@ -21333,6 +21333,8 @@ function ev(m,c){c=c||ctx();var r={done:!!m.done,at:m.done||null,have:0,need:0,p
  else if(m.type==="weeks"){var h=Math.max(c.wk.cur||0,0);r.have=h;r.need=Math.max(0,m.n-h);r.pct=Math.min(100,Math.round(h/m.n*100));r.txt=r.need?r.need+" more consistent week"+(r.need===1?"":"s")+" in a row":"";if((c.wk.cur||0)>=m.n){r.done=true;r.at=r.at||TODAY}}
  else if(m.type==="months"){r.have=c.mo;r.need=Math.max(0,m.n-c.mo);r.pct=Math.min(100,Math.round(c.mo/m.n*100));r.txt=r.need?r.need+" month"+(r.need===1?"":"s")+" to go":"";if(c.first&&c.mo>=m.n){r.done=true;r.at=r.at||addDays(c.first,Math.round(m.n*30.4))}}
  else if(m.type==="weight"){var now=c.w&&c.w.now!=null?+c.w.now:null;if(now!=null){var s0=+m.s0||now,tot=Math.abs(s0-m.n)||1,gone=m.dir==="up"?now-s0:s0-now;r.pct=Math.max(0,Math.min(100,Math.round(gone/tot*100)));var left=m.dir==="up"?m.n-now:now-m.n;r.need=Math.max(0,r1(left));r.txt=r.need>0?wu(r.need)+" "+wun()+" to go":"";if(left<=0){r.done=true;r.at=r.at||TODAY}}}
+ else if(m.type==="more"){var got=Math.max(0,c.n-(+m.s0||0));r.have=got;r.need=Math.max(0,m.n-got);r.pct=Math.min(100,Math.round(got/m.n*100));r.txt=r.need?r.need+" session"+(r.need===1?"":"s")+" to go":"";if(got>=m.n){r.done=true;r.at=r.at||c.dates[(+m.s0||0)+m.n-1]||TODAY}}
+ else if(m.type==="freq"){var wk={},mon=function(k){return addDays(k,-((new Date(k+"T12:00").getDay()+6)%7))},tw=mon(TODAY);c.dates.forEach(function(d){var k=mon(d);if(d>=m.created)wk[k]=(wk[k]||0)+1});var met=Object.keys(wk).filter(function(k){return wk[k]>=m.n}).length;r.have=met;r.need=Math.max(0,m.len-met);r.pct=Math.min(100,Math.round(met/m.len*100));r.txt=r.need?met+" of "+m.len+" weeks done · this week "+(wk[tw]||0)+" of "+m.n:"";if(met>=m.len){r.done=true;r.at=r.at||TODAY}}
  else{r.txt=m.by?"Aim: "+fmtD(m.by):""}
  return r}
 /* ---------- suggestions: where the fighter is now decides what is offered ---------- */
@@ -21379,7 +21381,7 @@ function panel(old){var c=ctx(),L=list().filter(function(m){return !ev(m,c).done
 var CEL=null;
 function check(){try{if(!P().onboarded)return;var c=ctx(),p=P(),seen=p.msCel=p.msCel||[],ch=false;list().forEach(function(m){var r=ev(m,c);if(r.done&&!m.done){m.done=r.at||TODAY;ch=true}if(m.done&&seen.indexOf(m.id)<0&&!CEL&&!document.querySelector(".gr-tour")){seen.push(m.id);ch=true;CEL=m;draw()}});if(ch)save()}catch(x){console.warn("m185",x)}}
 function celDraw(){var el=document.getElementById("m185cel");if(!CEL){if(el)el.remove();return}if(!el){el=document.createElement("div");el.id="m185cel";document.body.appendChild(el)}
- var nx=suggestions()[0];el.innerHTML='<div class="gr-tour" role="dialog" aria-modal="true" aria-label="Goal achieved"><div class="gr-tc"><div class="gr-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.8 5.6 21.5l1.7-7.2L2 9.6 9 9z"/></svg></div><span class="gr-st">Goal achieved</span><h2>'+e(CEL.title)+'</h2><p>You set it and you did it. That is the work showing up.</p>'+(nx?'<div class="row" style="justify-content:center"><button class="btn gold" type="button" data-m185next>Add next: '+e(sTitle(nx))+'</button></div>':'')+'<div class="row" style="justify-content:center"><button class="linkbtn" type="button" data-m185cl>Close</button></div></div></div>'}
+ el.innerHTML='<div class="gr-tour" role="dialog" aria-modal="true" aria-label="Goal achieved"><div class="gr-tc"><div class="gr-ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.8 5.6 21.5l1.7-7.2L2 9.6 9 9z"/></svg></div><span class="gr-st">Goal achieved</span><h2>'+e(CEL.title)+'</h2><p>You set it and you did it.</p><p class="ms-ask">Do you want to set another goal?</p><div class="ms-yn"><button class="btn gold" type="button" data-m185yes>Yes</button><button class="btn ghost" type="button" data-m185cl>No</button></div></div></div>'}
 function draw(){celDraw();try{var el=document.getElementById("engineBody");if(el&&typeof FHB49!=="undefined")FHB49.engPage()}catch(x){}}
 document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;var b;
  if(b=t.closest("[data-m185sg]")){var s=suggestions()[+b.dataset.m185sg];if(s){adopt(s);toast("Milestone added",sTitle(s))}draw();return}
@@ -21394,6 +21396,7 @@ document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)ret
  if(b=t.closest("[data-m185rm]")){remove(b.dataset.m185rm);draw();return}
  if(t.closest("[data-m185hist]")){SHOWH=!SHOWH;draw();return}
  if(t.closest("[data-m185next]")){var nx=suggestions()[0];if(nx){adopt(nx);toast("Milestone added",sTitle(nx))}CEL=null;draw();return}
+ if(t.closest("[data-m185yes]")){CEL=null;draw();if(window.FH285)FH285.open();return}
  if(t.closest("[data-m185cl]")){CEL=null;draw();return}});
 var css=document.createElement("style");css.textContent=".m185{display:flex;flex-direction:column;gap:10px}.m185-it{padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.14));background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:6px}.m185-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.m185-bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.m185-bar i{display:block;height:100%;background:#E8DFC8;border-radius:9px}.m185-empty{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(232,223,200,.5)}.m185-sg{display:flex;flex-direction:column;gap:8px}.m185-s{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}.m185-s b{font-size:15px}.m185-s span{font-size:12px;color:var(--muted,#9AA0AA)}.m185-s em{font-style:normal;font-size:12px;color:#E8DFC8;font-weight:700}.m185-form{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14)}";
 document.head.appendChild(css);
@@ -29096,6 +29099,65 @@ setInterval(paint,1200);
 (document.head||document.documentElement).appendChild(c)})();
 return {ask:ask,play:play,paint:paint,cards:cards}})();
 window.FH284=FH284;
+
+/* FighterBase v472: "Do you want to set another goal? Yes" lets the member set the goal themselves (Steve, 1 Jan 2027 18:46).
+   Type, number and date are theirs. Saved as their own milestone (fh185); a weight target is also the body goal (fh182), adults only,
+   with the same healthy-range floor as the goals page. The coach hears nothing unless "Tell my coach" is ticked (off to start),
+   and a weight figure is never put in that message. */
+(function(){
+function P(){return (typeof S!=="undefined"&&S.profile)||{}}
+function e(s){return esc(String(s==null?"":s))}
+function adult(){return +P().age>=18&&!document.body.classList.contains("jv197on")}
+function linked(){try{return !!(P().clubId&&typeof clubState!=="undefined"&&clubState.club)}catch(x){return false}}
+function lb(){return P().weightUnit==="lb"}
+function now(){try{var w=FBE.weight();if(w&&w.now!=null)return +w.now}catch(x){}return +P().weight||null}
+var G=null;
+var TY=[["freq","Train so many times a week"],["more","A number of sessions"],["weight","A target weight"],["manual","Something else"]];
+var BY=[["28","4 weeks"],["91","3 months"],["182","6 months"],["date","Pick a date"],["","No date"]];
+function byDate(){return G.byk==="date"?G.date:G.byk?addDays(TODAY,+G.byk):""}
+function step(id,label,v,min,max){return '<div class="field"><span class="label">'+label+'</span><div class="g285-st"><button type="button" class="chip" data-g285s="'+id+':-1" aria-label="Fewer">-</button><b>'+v+'</b><button type="button" class="chip" data-g285s="'+id+':1" aria-label="More">+</button></div></div>'}
+function html(){var types=TY.filter(function(t){return t[0]!=="weight"||adult()});
+ var body=G.type==="freq"?step("per","Times a week",G.per,1,7)+step("len","For how many weeks",G.len,1,52)
+  :G.type==="more"?step("num","Sessions from today",G.num,1,500)
+  :G.type==="weight"?'<div class="field"><label class="label" for="g285w">Target weight ('+(lb()?"lb":"kg")+')</label><input type="number" inputmode="decimal" id="g285w" value="'+e(G.kg)+'" style="max-width:130px"></div>'
+  :G.type==="manual"?'<div class="field"><label class="label" for="g285t">What is it?</label><input type="text" id="g285t" maxlength="60" value="'+e(G.text)+'" placeholder="e.g. First fight before summer"></div>':'';
+ return '<div class="gr-tour g285" role="dialog" aria-modal="true" aria-label="Set your goal"><div class="gr-tc"><span class="gr-step">Your next goal</span><h2>Set your goal</h2>'+
+ '<div class="chips">'+types.map(function(t){return '<button type="button" class="chip" data-g285ty="'+t[0]+'" aria-pressed="'+(G.type===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>'+body+
+ (G.type&&G.type!=="freq"?'<div class="field"><span class="label">By when?</span><div class="chips">'+BY.map(function(b){return '<button type="button" class="chip" data-g285by="'+b[0]+'" aria-pressed="'+(G.byk===b[0])+'">'+b[1]+'</button>'}).join("")+'</div>'+(G.byk==="date"?'<input type="date" id="g285d" aria-label="Goal date" value="'+e(G.date)+'" min="'+escA(TODAY)+'">':'')+'</div>':'')+
+ (G.type&&linked()?'<label class="g285-tell"><input type="checkbox" id="g285c"'+(G.tell?" checked":"")+'> Tell my coach about this goal'+(G.type==="weight"?' (not the weight figure)':'')+'</label>':'')+
+ '<p class="g285-err" role="alert">'+e(G.err)+'</p><div class="row" style="justify-content:space-between"><button class="linkbtn" type="button" data-g285x>Cancel</button><button class="btn gold" type="button" data-g285save'+(G.type?"":" disabled")+'>Save my goal</button></div></div></div>'}
+function draw(){var el=document.getElementById("g285");if(!G){if(el)el.remove();return}if(!el){el=document.createElement("div");el.id="g285";document.body.appendChild(el)}el.innerHTML=html()}
+function read(){if(!G)return;var v=function(id){return document.getElementById(id)};if(v("g285w"))G.kg=v("g285w").value;if(v("g285t"))G.text=v("g285t").value;if(v("g285d"))G.date=v("g285d").value;if(v("g285c"))G.tell=v("g285c").checked}
+function open(){G={type:"",per:3,len:8,num:20,kg:"",text:"",byk:"91",date:"",tell:false,err:""};draw()}
+function fail(m){G.err=m;draw()}
+function save(){var by=G.type==="freq"?addDays(TODAY,G.len*7):byDate(),m={id:"ms"+Date.now().toString(36),type:G.type,created:TODAY,by:by||null},p=P();
+ if(G.type!=="freq"&&G.byk==="date"&&!(G.date>=TODAY))return fail("Pick a date from today on.");
+ if(G.type==="freq"){m.n=G.per;m.len=G.len;m.title="Train "+G.per+" time"+(G.per===1?"":"s")+" a week for "+G.len+" week"+(G.len===1?"":"s")}
+ else if(G.type==="more"){var c=FH185.ctx();m.n=G.num;m.s0=c.n;m.title=G.num+" more session"+(G.num===1?"":"s")}
+ else if(G.type==="manual"){m.title=G.text.trim().slice(0,60);if(!m.title)return fail("Say what the goal is.")}
+ else if(G.type==="weight"){if(!adult())return;var kg=+G.kg;if(lb())kg=kg/2.20462;kg=Math.round(kg*10)/10;if(!(kg>=30&&kg<=250))return fail("Enter your target weight.");
+  var h=+p.height,w=now();if(h>100&&kg/Math.pow(h/100,2)<18.5)return fail("That is below a healthy range for your height. Please choose a higher figure.");
+  m.n=kg;m.s0=w;m.dir=w!=null&&kg>w?"up":"down";m.title="Reach "+(+G.kg)+" "+(lb()?"lb":"kg");
+  try{var b=FBE.eg().body;b.on=true;b.target=kg;b.startW=w;b.start=TODAY;b.by=by||null;b.dir=m.dir==="up"?"gain":"lose"}catch(x){}
+  p.myms=(p.myms||[]).filter(function(x){return !(x.type==="weight"&&!x.done)})}
+ (p.myms=p.myms||[]).push(m);
+ if(G.type==="freq")try{var t=FBE.eg().train;t.mode="count";t.n=G.per}catch(x){}
+ var tell=G.tell&&linked();
+ if(tell){var label=G.type==="weight"?"A weight goal":m.title;p.goalReq={type:"new",list:[label],note:by?"By "+new Date(by+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"",at:new Date().toISOString()}}
+ G=null;draw();try{profChanged()}catch(x){}try{window.save&&window.save()}catch(x){}
+ toast("Goal saved",tell?"Your coach will see it.":"Only you can see it.");try{FHB49.drawBase()}catch(x){}try{FHB49.engPage()}catch(x){}}
+document.addEventListener("click",function(ev){var t=ev.target;if(!G||!t.closest)return;var b;
+ if(!t.closest("#g285"))return;read();
+ if(t.closest("[data-g285x]")){G=null;draw();return}
+ if(b=t.closest("[data-g285ty]")){G.type=b.dataset.g285ty;G.err="";draw();return}
+ if(b=t.closest("[data-g285by]")){G.byk=b.dataset.g285by;G.err="";draw();return}
+ if(b=t.closest("[data-g285s]")){var a=b.dataset.g285s.split(":"),k=a[0],max={per:7,len:52,num:500}[k],d=k==="num"?5*a[1]:+a[1];G[k]=Math.max(1,Math.min(max,k==="num"&&G[k]===1&&d>0?5:G[k]+d));draw();return}
+ if(t.closest("[data-g285save]")){save();return}});
+var css=document.createElement("style");css.textContent=".g285 .gr-tc{display:flex;flex-direction:column;gap:12px;max-height:86vh;overflow:auto}.g285 .chips{display:flex;flex-wrap:wrap;gap:8px}.g285-st{display:flex;align-items:center;gap:14px}.g285-st .chip{min-width:44px;min-height:44px;justify-content:center;font-size:20px}.g285-st b{font:900 30px var(--display,'Big Shoulders Display'),sans-serif;min-width:48px;text-align:center}.g285-tell{display:flex;gap:10px;align-items:center;min-height:44px}.g285-tell input{width:20px;height:20px;flex:none}.g285-err{margin:0;color:#FF8A8D}.g285-err:empty{display:none}.g285 [disabled]{opacity:.45}";
+document.head.appendChild(css);
+if(window.FH75)FH75.openGoalSheet=open;
+window.FH285={open:open};
+})();
 
 /* FighterBase v44: always a way back, always a next step. */
 var N31=N31||false;
