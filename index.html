@@ -7238,16 +7238,16 @@ function regHTML(){var R=regs();if(!R.length)return '';return planHTML()+'<div c
 var lastE=null;
 async function eatReg(id,k,quiet){var r=regs().filter(function(x){return x.id===id})[0];if(!r)return false;k=k||TODAY;var e={id:uid(),name:r.name,slot:(k===TODAY?slotNow():(r.slot||"lunch")),src:"regular",reg:r.id,t:k===TODAY?nowHM():"",est:!!r.est};["kcal","protein","carbs","fat"].forEach(function(f){if(r[f]!=null)e[f]=r[f]});if(r.ph)e.ph=r.ph;
  var ok=await edit(k,function(d){d.eaten=(d.eaten||[]).concat([e])});if(ok)lastE=e.id;if(ok&&r.prep&&r.prep.total){r.prep.left=Math.max(0,(+r.prep.left||0)-1);profChanged()}if(ok&&!quiet)toast("Logged: "+r.name,r.prep&&r.prep.total?r.prep.left+" prepped portion"+(r.prep.left===1?"":"s")+" left":"");return ok}
-function addReg(x,prepN){var R=regs().slice();if(R.some(function(r){return r.name.toLowerCase()===String(x.name||"").toLowerCase()})){toast("Already in your regular meals");return}var r={id:uid(),name:x.name||"Meal",slot:x.slot||"lunch",est:!!x.est,src:x.src||"quick"};["kcal","protein","carbs","fat"].forEach(function(f){if(x[f]!=null&&x[f]!=="")r[f]=Math.round(+x[f]*10)/10});if(x.ph)r.ph=x.ph;if(prepN>0)r.prep={total:prepN,left:prepN,at:TODAY};R.unshift(r);P().regMeals=R.slice(0,30);profChanged();toast("Saved as a regular meal",prepN>0?prepN+" portions prepped":"One tap to log it next time")}
+function addReg(x,prepN,quiet){var R=regs().slice();if(R.some(function(r){return r.name.toLowerCase()===String(x.name||"").toLowerCase()})){toast("Already in your regular meals");return}var r={id:uid(),name:x.name||"Meal",slot:x.slot||"lunch",est:!!x.est,src:x.src||"quick"};["kcal","protein","carbs","fat"].forEach(function(f){if(x[f]!=null&&x[f]!=="")r[f]=Math.round(+x[f]*10)/10});if(x.ph)r.ph=x.ph;if(prepN>0)r.prep={total:prepN,left:prepN,at:TODAY};R.unshift(r);P().regMeals=R.slice(0,30);profChanged();if(!quiet)toast("Saved as a regular meal",prepN>0?prepN+" portions prepped":"One tap to log it next time")}
 var regMan=false;
 function thumb(x){return x.ph?'<img src="'+phs(x.ph)+'" alt="" class="fd-ph">':'<span class="fd-ph fd-ic">'+(x.src==="barcode"||x.src==="label"?"▦":"✎")+'</span>'}
 function page(){var el=$("#diaryBody");if(!el)return;var list=meals(view),t=totals(list),l=logsFor(view)||{},h="",isT=view===TODAY;var dk=(window.FH218?FH218.sum(l):{kcal:0,protein:0,carbs:0,fat:0});
  h+='<div class="panel plate fd-head"><div class="sec-h"><h2>Food diary</h2><div class="row fd-nav"><button class="btn ghost sm" type="button" data-fdday="-1" aria-label="Previous day">‹</button><b>'+(isT?"Today":fmtD(view))+'</b><button class="btn ghost sm" type="button" data-fdday="1" aria-label="Next day"'+(isT?" disabled":"")+'>›</button></div></div>'+
-  '<p class="muted small" style="margin:0">Snap each meal and it goes in your diary. A record for you, not a diet plan. '+(!ai()?'Photos are kept with the meal; they are not turned into numbers yet.':pro()?'<span class="fd-pro">PRO</span> rough calorie and protein estimates are on'+(P().pro==null?" (free while testing)":"")+'.':'Photos are free. Pro adds rough calorie and protein estimates.')+'</p>'+
-  '<div class="fd-add"><label class="fd-big"><input type="file" accept="image/*" capture="environment" hidden data-fdphoto><span class="fd-i">📷</span><b>Photo</b><em>Any meal</em></label><button type="button" class="fd-big" data-fdscan><span class="fd-i">▦</span><b>Barcode</b><em>Scan a pack</em></button><button type="button" class="fd-big" data-fdquick><span class="fd-i">✎</span><b>Quick add</b><em>Type it in</em></button></div>'+
+  '<p class="muted small" style="margin:0">Snap it, scan it, say it or type it. A record for you, not a diet plan. '+(!ai()?'Photos are kept with the meal; they are not turned into numbers yet.':pro()?'<span class="fd-pro">PRO</span> rough calorie and protein estimates are on'+(P().pro==null?" (free while testing)":"")+'.':'Photos are free. Pro adds rough calorie and protein estimates.')+'</p>'+
+  '<div class="fd-add"><label class="fd-big"><input type="file" accept="image/*" capture="environment" hidden data-fdphoto><span class="fd-i">📷</span><b>Photo</b><em>Any meal</em></label><button type="button" class="fd-big" data-fdscan><span class="fd-i">▦</span><b>Barcode</b><em>Scan a pack</em></button><button type="button" class="fd-big" data-faisay><span class="fd-i">🎤</span><b>Say it</b><em>Just talk</em></button><button type="button" class="fd-big" data-fdquick><span class="fd-i">✎</span><b>Type it</b><em>Type it in</em></button></div>'+
   againHTML()+'<div id="fdMore"></div>'+(msg?'<p class="small fd-msg">'+msg+'</p>':'')+'</div>';
- if(draft)h+=draftHTML();
- h+=regHTML();
+ if(draft)h+=draftHTML();if(window.FHAF)h+=FHAF.html();
+ h+=regHTML();if(window.FHAF)h+=FHAF.weekHTML();
  /* totals */
  h+='<div class="panel fd-tot"><div class="fd-tg"><div><span class="label">Meals</span><b class="num">'+t.n+'</b></div><div><span class="label">Calories</span><b class="num">'+(t.est||dk.kcal?r0(t.kcal+dk.kcal):"—")+'</b></div><div><span class="label">Protein</span><b class="num">'+(t.est||dk.protein?r0(t.protein+dk.protein)+"g":"—")+'</b></div><div><span class="label">Water</span><b class="num">'+(l.water?(+l.water).toFixed(1).replace(/\.0$/,"")+"L":"—")+'</b></div></div>'+
   (t.n&&t.est<t.n?'<p class="muted small" style="margin:0">'+t.est+' of '+t.n+' meals have numbers, so totals are partial.</p>':'')+(t.est?'<p class="muted small" style="margin:0">Carbs '+r0(t.carbs+dk.carbs)+'g · fat '+r0(t.fat+dk.fat)+'g. Photo estimates are rough'+(dk.kcal?'; drinks included':'')+'.</p>':'')+
@@ -7279,7 +7279,7 @@ function draftHTML(){var d=draft,pm=[.5,.75,1,1.25,1.5,2];
  (d.addNew?addHTML(d):'<div class="fd-nums"><div class="field"><label class="label" for="fdK">kcal</label><input type="number" id="fdK" value="'+(d.kcal!=null?r0(d.kcal):"")+'"></div><div class="field"><label class="label" for="fdP">Protein g</label><input type="number" id="fdP" value="'+(d.protein!=null?r0(d.protein):"")+'"></div><div class="field"><label class="label" for="fdC">Carbs g</label><input type="number" id="fdC" value="'+(d.carbs!=null?r0(d.carbs):"")+'"></div><div class="field"><label class="label" for="fdF">Fat g</label><input type="number" id="fdF" value="'+(d.fat!=null?r0(d.fat):"")+'"></div></div>')+
  (d.note?'<p class="muted small" style="margin:0">'+esc(d.note)+'</p>':'')+
  (busy?'<p class="thinking small" style="margin:0">'+esc(busy)+'</p>':'')+
- '<label class="toggle"><input type="checkbox" id="fdReg"'+(d.reg?' checked':'')+'><span><b>Save as a regular meal</b><br><span class="muted small">For meal prep or meals you eat often. One tap next time.</span></span></label><div class="field fd-prepf"><label class="label" for="fdPrep">Prepped portions (optional)</label><input type="number" id="fdPrep" min="0" max="30" value="'+(d.prepN||'')+'" placeholder="e.g. 5"></div>'+'<div class="row"><button class="btn gold" type="button" data-fdsave>Add to diary</button>'+(d.ph&&!d.est&&ai()&&pro()?'<button class="btn ghost" type="button" data-fdai>Estimate calories <span class="fd-pro">PRO</span></button>':'')+(d.ph&&!pro()?'<span class="muted small">Pro estimates calories from the photo.</span>':'')+'<button class="linkbtn" type="button" data-fdcancel>Cancel</button></div>'+
+ '<label class="toggle"><input type="checkbox" id="fdReg"'+(d.reg?' checked':'')+'><span><b>Is this a regular meal?</b><br><span class="muted small">Enter it once, then just confirm it each day or week.</span></span></label><div class="field fd-prepf"><label class="label" for="fdPrep">Prepped portions (optional)</label><input type="number" id="fdPrep" min="0" max="30" value="'+(d.prepN||'')+'" placeholder="e.g. 5"></div>'+'<div class="row"><button class="btn gold" type="button" data-fdsave>Add to diary</button>'+(d.ph&&!d.est&&ai()&&pro()?'<button class="btn ghost" type="button" data-fdai>Estimate calories <span class="fd-pro">PRO</span></button>':'')+(d.ph&&!pro()?'<span class="muted small">Pro estimates calories from the photo.</span>':'')+'<button class="linkbtn" type="button" data-fdcancel>Cancel</button></div>'+
  '<p class="muted small" style="margin:0">Numbers are optional. A photo alone still counts as a logged meal.</p></div>'}
 function grab(){if(!draft)return;var rg=document.getElementById('fdReg'),pp=document.getElementById('fdPrep');if(rg)draft.reg=rg.checked;if(pp)draft.prepN=+pp.value||0;var g=function(id){var e=document.getElementById(id);return e?e.value:null};draft.name=g("fdName")!=null?g("fdName"):draft.name;draft.slot=g("fdSlot")||draft.slot;["K","P","C","F"].forEach(function(k,i){var v=g("fd"+k);if(v!=null)draft[["kcal","protein","carbs","fat"][i]]=v===""?null:+v});var gg=g("fdG");if(gg!=null&&draft.per100){var n=+gg||0;if(n!==draft.g){draft.g=n;fromPer100()}}
  if(draft.addNew){if(gg!=null)draft.g=Math.max(0,+gg||0)||100;HK.forEach(function(k){var v=g("fdH"+k[1]);if(v!=null){if(v===""||isNaN(+v)||+v<0)delete draft.h[k[0]];else draft.h[k[0]]=+v}})}}
@@ -7325,7 +7325,7 @@ function sampleGPX(){var c=club(),g=c&&c.geo,lat=g?g.lat:53.48,lon=g?g.lng:-2.24
 
 /* ---------- events ---------- */
 document.addEventListener("change",async function(e){var x=e.target;if(!x||!x.hasAttribute)return;var f=x.files&&x.files[0];
- if(x.hasAttribute("data-fdphoto")&&f){x.value="";try{var im=await loadImg(f),th=shrink(im,360,.62),md=shrink(im,1024,.8);draft={ph:th.url,_blob:md.blob,slot:slotNow(),src:"photo"};msg="";page();if(pro()&&ai()&&P().autoEst!==false)runEstimate()}catch(er){msg="That photo couldn't be opened.";page()}return}
+ if(x.hasAttribute("data-fdphoto")&&f){x.value="";try{var im=await loadImg(f),th=shrink(im,360,.62),md=shrink(im,1024,.8);if(window.FHAF&&FHAF.photo(th.url,md))return;draft={ph:th.url,_blob:md.blob,slot:slotNow(),src:"photo"};msg="";page();if(pro()&&ai()&&P().autoEst!==false)runEstimate()}catch(er){msg="That photo couldn't be opened.";page()}return}
  if(x.hasAttribute("data-fdbar")&&f){x.value="";window.FHScan&&FHScan.close();msg="Reading the barcode…";draft=null;page();var code=await decode(f),im2=null;try{im2=await loadImg(f)}catch(er){}var md2=im2?shrink(im2,1200,.85):null;
   if(!code&&md2&&ai()){try{var lr=await readLabel(md2.blob);if(lr&&lr.barcode)code=lr.barcode;else if(lr&&lr.per100&&lr.per100.kcal!=null){draft={name:lr.name||"",per100:lr.per100,g:lr.serving_g||100,slot:slotNow(),src:"label",via:"label photo"};fromPer100();msg="Read from the label. Check the amount.";page();return}}catch(er){}}
   if(!code){msg="Couldn't read a barcode. Type the number under it, or take a photo of the nutrition label.";page();showCode();return}
@@ -7377,7 +7377,7 @@ var css=document.createElement("style");css.textContent=[
 ".fd-pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.fd-prl{display:flex;gap:10px;align-items:center;cursor:pointer}.fd-prl input{width:20px;height:20px;accent-color:var(--ok)}.fd-prs{width:20px;text-align:center;font-weight:800;color:var(--muted)}.fd-plan .btn[disabled]{opacity:.4;pointer-events:none}"+
 ".fd-rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}@media(max-width:520px){.fd-rg{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-rc b{font-size:13px}}.fd-rc{border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px}.fd-rc img,.fd-rc .fd-ic{width:100%;height:72px;object-fit:cover;border-radius:10px}.fd-rc b{font-size:14px;overflow-wrap:anywhere}.fd-left{font:700 10px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:#3FC57E}.fd-left.low{color:#FFA03C}.fd-prepf input{width:120px}",
 "@media(max-width:420px){.fd-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-tg b{font-size:20px}}"].join("");document.head.appendChild(css);
-window.FHD51={page:page,scanned:scanned,parseWorkout:parseWorkout,importWorkout:importWorkout,sampleGPX:sampleGPX,lookup:lookup};
+window.FHD51={k:{edit:edit,regs:regs,addReg:addReg,eatReg:eatReg,mp:mp,dayPlan:dayPlan,eatenRegIds:eatenRegIds,addDays:addDays,slotNow:slotNow,nowHM:nowHM,uid:uid,today:function(){return TODAY},view:function(){return view||TODAY}},page:page,scanned:scanned,parseWorkout:parseWorkout,importWorkout:importWorkout,sampleGPX:sampleGPX,lookup:lookup};
 })();
 
 /* FighterBase v63: Crews. Link with one partner or several, and group them into crews with their own motivation style.
@@ -24332,8 +24332,10 @@ async function offAsk(q,uk){var u="https://world.openfoodfacts.org/cgi/search.pl
  var r=await fetch(u,{headers:{"Accept":"application/json"}});if(!r.ok)throw new Error("http");var j=await r.json(),out=[];
  ((j&&j.products)||[]).forEach(function(p){var n=p.nutriments||{},kc=n["energy-kcal_100g"]!=null?+n["energy-kcal_100g"]:(n.energy_100g!=null?+n.energy_100g/4.184:null);if(!p.product_name||kc==null||isNaN(kc))return;
   var br=p.brands&&String(p.brands).split(",")[0];if(br&&String(p.product_name).toLowerCase().indexOf(br.toLowerCase())===0)br="";out.push({name:[br,p.product_name].filter(Boolean).join(" · "),per100:{kcal:Math.round(kc),protein:n1(n.proteins_100g),carbs:n1(n.carbohydrates_100g),fat:n1(n.fat_100g)},g:+p.serving_quantity||100,src:"Open Food Facts"})});return out}
-async function off(q){var out=[],err=null;try{out=await offAsk(q,true)}catch(x){err=x}
- if(out.length<5){try{out=out.concat(await offAsk(q,false));err=null}catch(x){err=x}}
+/* v480: the public food database is sometimes busy; wait a moment and ask once more */
+async function offTry(q,uk){try{return await offAsk(q,uk)}catch(x){await new Promise(function(r){setTimeout(r,1500)});return offAsk(q,uk)}}
+async function off(q){var out=[],err=null;try{out=await offTry(q,true)}catch(x){err=x}
+ if(out.length<5){try{out=out.concat(await offTry(q,false));err=null}catch(x){err=x}}
  if(err&&!out.length)throw err;var seen={};return out.filter(function(r){var k=(r.name+"|"+r.per100.kcal).toLowerCase();if(seen[k])return false;seen[k]=1;return true}).slice(0,10)}
 
 function row(r,i){var p=r.per100;return '<div class="fb-row ff219-r"><span><b>'+e(r.name)+'</b><br><span class="muted small">Per 100 g: '+Math.round(p.kcal)+' kcal · P'+Math.round(p.protein)+' C'+Math.round(p.carbs)+' F'+Math.round(p.fat)+' · from '+e(r.src)+'</span></span><button type="button" class="btn sm" data-ff219use="'+escA(i)+'">Use</button></div>'}
@@ -28883,7 +28885,7 @@ var SCREENS=[{sel:"#tab-train",main:["#v230"],
  rank:[/^log a session/i,/^recent sessions/i,/^rounds, work/i,/^sparring/i,/^bag work/i,/^my routines/i,/training at a glance/i,/^your commitment/i,/^kit for/i]},
  /* v466: the next long screens. Their cards sit inside one block, so the block is named, and "flat" keeps the order they are written in. */
  {sel:"#mealSlots",flat:true,main:[":first-child"],rank:[],off:function(){var q=document.getElementById("mealSearch");return !!(q&&q.value.trim())}},
- {sel:"#diaryBody",flat:true,main:[".fd-head",".fd-slot",".fd-draft"],rank:[]},
+ {sel:"#diaryBody",flat:true,main:[".fd-head",".fd-slot",".fd-draft",".fd-ai",".fai-wk"],rank:[]},
  {sel:"#devicesBody",flat:true,main:["#pg239card"],rank:[]},
  {sel:"#kitBody",flat:true,main:[".panel.plate","#k263ready"],rank:[]},
  {sel:"#pvReport",flat:true,main:[".ga107"],rank:[]},
@@ -29344,9 +29346,10 @@ async function fromFile(file){try{var read=await reader(),bm=await createImageBi
    c.width=t?h:w;c.height=t?w:h;if(t){x.translate(h,0);x.rotate(Math.PI/2)}x.drawImage(bm,0,0,w,h);var code=await read(c);if(good(code))return code}
  }catch(e){}return null}
 function close(){if(timer){clearTimeout(timer);timer=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}if(ov){ov.remove();ov=null;document.documentElement.classList.remove("sc-lock")}}
-function say(t){var e=ov&&ov.querySelector(".sc-msg");if(e)e.textContent=t}
+var hold=0;
+function say(t,mine){if(!mine&&Date.now()<hold)return;var e=ov&&ov.querySelector(".sc-msg");if(e)e.textContent=t;if(mine)hold=Date.now()+4000}
 function found(code){var o=opts;close();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}o&&o.onCode(code)}
-async function open(o){close();opts=o;
+async function open(o){close();opts=o;hold=0;
  ov=document.createElement("div");ov.className="sc-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Scan a barcode");
  ov.innerHTML='<div class="sc-top"><b>Scan a barcode</b><button type="button" class="btn ghost sm" data-scx>Close</button></div><div class="sc-view"><video playsinline muted autoplay></video><div class="sc-frame"><i></i></div></div><div class="sc-bot"><p class="sc-msg" role="status">Starting the camera…</p><div class="row sc-type"><input type="text" inputmode="numeric" maxlength="18" class="sc-in" placeholder="Or type the number under it" aria-label="Barcode number"><button type="button" class="btn sm" data-scgo>Look up</button></div><label class="linkbtn sc-photo">Use a photo instead<input type="file" accept="image/*" capture="environment" hidden data-fdbar></label></div>';
  document.body.appendChild(ov);document.documentElement.classList.add("sc-lock");var mine=ov;
@@ -29365,12 +29368,142 @@ async function open(o){close();opts=o;
  }catch(e){if(ov!==mine)return;say(e&&e.name==="NotAllowedError"?"Camera is blocked for this site. Allow it in your browser settings, or type the number, or use a photo.":"The camera or the reader couldn't start. Type the number, or use a photo.")}}
 document.addEventListener("click",function(ev){if(!ov||!ev.target.closest)return;
  if(ev.target.closest("[data-scx]")){close();return}
- if(ev.target.closest("[data-scgo]")){var n=String(ov.querySelector(".sc-in").value||"").replace(/\D/g,"");if(!good(n)){say("A barcode number has at least 8 digits.");return}found(n)}});
+ if(ev.target.closest("[data-scgo]")){var n=String(ov.querySelector(".sc-in").value||"").replace(/\D/g,"");if(!good(n)){say("A barcode number has at least 8 digits.",true);return}found(n)}});
 document.addEventListener("keydown",function(ev){if(!ov)return;if(ev.key==="Escape")close();else if(ev.key==="Enter"&&ev.target.classList&&ev.target.classList.contains("sc-in")){ev.preventDefault();ov.querySelector("[data-scgo]").click()}});
 document.addEventListener("visibilitychange",function(){if(document.hidden)close()});
 var css=document.createElement("style");css.textContent=".sc-lock,.sc-lock body{overflow:hidden}.sc-ov{position:fixed;inset:0;z-index:10050;background:#07070a;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.sc-top,.sc-bot{padding:12px 16px}.sc-top{display:flex;justify-content:space-between;align-items:center}.sc-view{position:relative;flex:1;min-height:0;overflow:hidden}.sc-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sc-frame{position:absolute;left:7%;right:7%;top:28%;height:34%;border:2px solid #E8DFC8;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}.sc-frame i{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 10px #ff3b30}.sc-bot{display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}.sc-msg{margin:0;text-align:center}.sc-type{display:flex;gap:8px}.sc-in{flex:1;min-width:0}.sc-photo{align-self:center;cursor:pointer}";
 document.head.appendChild(css);
 return {open:open,close:close,fromFile:fromFile}})();
+
+/* FighterBase v481 (Steve, 2 Jan 2027): one place to add food. Photo, Barcode, Say it, Type it.
+   Say it: speak or type what you ate; it is split into foods with calories and macros, checked by you, then saved.
+   With no AI connected, words are matched on the phone against our own library; photos are only kept with the meal.
+   With AI connected (FH_CONFIG.foodAi + the food-ai server function) words and photos go to it after the member says yes. Adults only.
+   "Is this a regular meal?" saves it once; the weekly check confirms what was eaten and sets next week. Nothing is ever logged without a tap. */
+var FHAF=(function(){
+var st=null,rec=null,wk=false;
+var D=function(){return window.FHD51},K=function(){return D()&&D().k};
+var P=function(){return (typeof S!=="undefined"&&S.profile)||{}};
+var h=function(s){return esc(String(s==null?"":s))},r=function(v){return Math.round((+v||0)*10)/10};
+var demo=function(){try{return !!sessionStorage.getItem("fbDemo")||/^#demo/.test(location.hash)}catch(e){return false}};
+var young=function(){var a=+P().age;return a>0&&a<18};
+var aiOn=function(){return !!((window.FH_CONFIG||{}).foodAi&&window.FHAccount&&window.FHAccount.fn)&&!young()};
+var SLOTS=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snack"],["pre","Before training"],["post","After training"]];
+var slotName=function(s){var x=SLOTS.filter(function(a){return a[0]===s})[0];return x?x[1].toLowerCase():"meal"};
+var redraw=function(){D()&&D().page()};
+var show=function(){var el=document.querySelector("#diaryBody .fd-ai");if(el)el.scrollIntoView({block:"start",behavior:"smooth"})};
+
+/* ---- words to foods, on the phone ---- */
+function local(text){var items=[],miss=[],parts=String(text||"").split(/\s*(?:,|\.(?=\s|$)|;|\band\b|\bwith\b|\bplus\b|\bthen\b|\bon\b)\s*/i).filter(function(s){return s&&s.trim()});
+ parts.forEach(function(p){var o=null;try{o=window.FH183&&FH183.parse(p)}catch(x){}
+  if(o&&o.k==="foods")o.items.forEach(function(x){items.push({name:x.name,g:x.g,base:{g:x.g,kcal:x.kcal,protein:x.protein,carbs:x.carbs,fat:x.fat},assumed:x.assumed})});
+  else if(o&&o.k==="food")items.push({name:o.name,g:null,base:{kcal:o.kcal,protein:o.protein}});
+  else miss.push(p.trim())});
+ return {items:items,miss:miss}}
+function fromServer(a){return (a||[]).slice(0,12).map(function(x){var g=+x.grams>0?Math.round(+x.grams):null;return {name:String(x.name||"Food").slice(0,80),g:g,base:{g:g,kcal:Math.max(0,+x.kcal||0),protein:Math.max(0,+x.protein||0),carbs:Math.max(0,+x.carbs||0),fat:Math.max(0,+x.fat||0)},assumed:true}})}
+function vals(it){var k=it.g&&it.base.g?it.g/it.base.g:1,o={};["kcal","protein","carbs","fat"].forEach(function(f){if(it.base[f]!=null)o[f]=f==="kcal"?Math.round(it.base[f]*k):r(it.base[f]*k)});return o}
+function total(){return st.items.reduce(function(a,it){var v=vals(it);["kcal","protein","carbs","fat"].forEach(function(f){a[f]=r(a[f]+(v[f]||0))});return a},{kcal:0,protein:0,carbs:0,fat:0})}
+
+async function server(body){var res=await window.FHAccount.fn("food-ai",body);var j=res&&res.body?res.body:res;if(!j||!j.ok)throw new Error((j&&j.text)||"The food reader is busy. Try again in a minute.");return j}
+async function work(){if(!st)return;var text=String(st.text||"").trim();
+ if(st.mode==="say"&&!text){st.msg="Say or type what you had first.";redraw();return}
+ if(aiOn()&&!P().aiFood){st.ask=true;redraw();return}
+ st.busy=true;st.msg="";redraw();var mine=st;
+ try{var out;
+  if(aiOn()){var j=await server(st.mode==="photo"?{mode:"photo",image:st.image,consent:true}:{mode:"text",q:text,consent:true});out={items:fromServer(j.items),miss:[]};mine.via="ai"}
+  else if(st.mode==="photo"){out={items:fromServer([{name:"Chicken breast",grams:150,kcal:248,protein:46,carbs:0,fat:5},{name:"White rice, cooked",grams:180,kcal:234,protein:5,carbs:51,fat:1},{name:"Broccoli",grams:80,kcal:27,protein:2,carbs:2,fat:0}]),miss:[]};mine.via="example"}
+  else {out=local(text);mine.via="library"}
+  if(st!==mine)return;st.items=out.items;st.miss=out.miss;st.done=true;if(!out.items.length)st.msg="I couldn't match that. Try plain names, like \"two eggs and toast\", or use Type it."}
+ catch(er){if(st!==mine)return;st.msg=er&&er.message||"That didn't work. Try again."}
+ st.busy=false;redraw();show()}
+
+/* ---- microphone ---- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function stopMic(){if(rec){var x=rec;rec=null;try{x.stop()}catch(e){}}}
+function mic(){if(rec){stopMic();redraw();return}if(!SR){st.msg="This browser has no voice typing. Tap the box and use the microphone on your keyboard.";redraw();var t=document.getElementById("faiT");t&&t.focus();return}
+ if(!P().dictSeen){try{S.profile.dictSeen=1;profChanged()}catch(e){}st.msg="Your phone or browser turns your voice into text, and may send the audio to its maker (Google or Apple) to do that."}
+ var x;try{x=new SR()}catch(e){return}x.lang="en-GB";x.interimResults=true;x.continuous=false;var base=st.text?st.text+", ":"";
+ x.onresult=function(ev){var s="";for(var i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;if(!st)return;st.text=base+s.trim();var t=document.getElementById("faiT");if(t)t.value=st.text};
+ x.onerror=function(ev){if(st&&ev&&/not-allowed|service/.test(ev.error||""))st.msg="The microphone is blocked. Allow it in your browser settings, or type."};
+ x.onend=function(){if(rec!==x)return;rec=null;if(st&&st.text&&!st.done)work();else redraw()};
+ rec=x;try{x.start()}catch(e){rec=null}redraw()}
+
+/* ---- the panel ---- */
+function row(it,i){var v=vals(it);return '<div class="fai-it"><div class="fai-n"><b>'+h(it.name)+'</b><small class="muted">'+(v.kcal!=null?v.kcal+" kcal":"no numbers")+(v.protein!=null?" · P "+v.protein+" g":"")+(v.carbs!=null?" · C "+v.carbs+" g":"")+(v.fat!=null?" · F "+v.fat+" g":"")+'</small></div>'+(it.g!=null?'<label class="fai-g"><input type="number" inputmode="numeric" min="1" max="3000" value="'+it.g+'" data-faig="'+i+'" aria-label="Grams of '+h(it.name)+'">g</label>':'')+'<button type="button" class="linkbtn" data-faidel="'+i+'" aria-label="Remove '+h(it.name)+'">Remove</button></div>'}
+function html(){if(!st)return "";var o='<div class="panel fd-ai"><div class="sec-h"><h3>'+(st.mode==="photo"?"From your photo":"Say what you had")+'</h3><button type="button" class="linkbtn" data-faix>Close</button></div>';
+ if(st.ask)return o+'<p style="margin:0">Your '+(st.mode==="photo"?"photo":"words")+' will be sent to our AI provider (Anthropic) to work out the food, calories and macros. Don\'t include people in photos. The numbers are estimates, not advice.</p><div class="row"><button type="button" class="btn sm" data-faiyes>Turn on and continue</button><button type="button" class="btn ghost sm" data-faix>Not now</button></div></div>';
+ if(st.ph)o+='<img src="'+st.ph+'" alt="Your meal" class="fai-ph">';
+ if(st.mode==="say"&&!st.done)o+='<button type="button" class="fai-mic'+(rec?" on":"")+'" data-faimic aria-pressed="'+!!rec+'"><span aria-hidden="true">🎤</span>'+(rec?"Listening… tap to stop":"Tap and say it")+'</button><textarea id="faiT" rows="2" maxlength="300" data-nodict placeholder="e.g. two eggs on toast and a banana" aria-label="What you had">'+h(st.text||"")+'</textarea><div class="row"><button type="button" class="btn sm" data-faigo'+(st.busy?" disabled":"")+'>'+(st.busy?"Working it out…":"Work it out")+'</button></div>';
+ if(st.busy&&st.mode==="photo")o+='<p class="muted" role="status" style="margin:0">Looking at your photo…</p>';
+ if(st.done&&st.items.length){var t=total();
+  if(st.via==="example")o+='<p class="small fai-ex" style="margin:0"><b>Example only.</b> Photo reading is not switched on yet, so this is a made-up plate to show how it will work. It is not your photo.</p>';
+  o+=st.items.map(row).join("")+'<p style="margin:0"><b>Total '+Math.round(t.kcal)+' kcal</b> · protein '+t.protein+' g · carbs '+t.carbs+' g · fat '+t.fat+' g<br><small class="muted">Estimates. Change the grams to match your plate.</small></p>'+
+  (st.miss.length?'<p class="small" style="margin:0">Not added, I didn\'t know: <b>'+h(st.miss.join(", "))+'</b>.</p>':'')+
+  '<div class="field" style="margin:0"><label class="label" for="faiS">Meal</label><select id="faiS">'+SLOTS.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===st.slot?" selected":"")+'>'+s[1]+'</option>'}).join("")+'</select></div>'+
+  '<label class="toggle"><input type="checkbox" id="faiR"'+(st.reg?" checked":"")+'><span><b>Is this a regular meal?</b><br><span class="muted small">Enter it once. Then just confirm it each day or week.</span></span></label>'+
+  '<div class="row"><button type="button" class="btn" data-faisave>Add to diary</button></div>'}
+ if(st.msg)o+='<p class="small" role="status" style="margin:0">'+h(st.msg)+'</p>';
+ if(aiOn()&&P().aiFood)o+='<button type="button" class="linkbtn" data-faioff>Stop sending my words and photos to the AI</button>';
+ return o+'</div>'}
+var saving=false;
+async function save(){if(saving||!st||!st.items.length)return;saving=true;var k=K(),day=k.view(),mine=st;
+ try{var reg=null;
+  if(mine.reg){var name=mine.items.map(function(x){return x.name}).join(" + ").slice(0,70),t=total();var have=k.regs().filter(function(x){return x.name.toLowerCase()===name.toLowerCase()})[0];
+   if(!have){k.addReg({name:name,slot:mine.slot,est:true,src:"regular",kcal:t.kcal,protein:t.protein,carbs:t.carbs,fat:t.fat},0,true);have=k.regs()[0]}reg=have}
+  var es=mine.items.map(function(it){var e={id:k.uid(),name:it.name,slot:mine.slot,src:mine.via==="ai"?"ai":(mine.mode==="photo"?"photo":"voice"),t:day===k.today()?k.nowHM():"",est:true},v=vals(it);for(var f in v)e[f]=v[f];if(it.g)e.g=it.g;return e});
+  if(es.length){if(mine.ph&&mine.via!=="example")es[0].ph=mine.ph;if(reg)es[0].reg=reg.id}
+  var ok=await k.edit(day,function(d){d.eaten=(d.eaten||[]).concat(es)});
+  if(ok){st=null;if(reg){wk=true;toast("Added, and saved as a regular meal","Set your week below")}else toast("Added to your diary",es.length+" item"+(es.length===1?"":"s"));try{window.FBE&&FBE.sync()}catch(x){}}else mine.msg="Couldn't save. Sign in and try again."}
+ finally{saving=false}redraw();if(wk)setTimeout(function(){var el=document.querySelector("#diaryBody .fai-wk");el&&el.scrollIntoView({block:"start",behavior:"smooth"})},100)}
+
+/* ---- weekly check: what was eaten, and next week ---- */
+function regById(id){var k=K();return k.regs().filter(function(x){return x.id===id})[0]}
+function pending(){var k=K(),out=[];if(!k)return out;var mp=k.mp();for(var i=6;i>=0;i--){var d=k.addDays(k.today(),-i),p=mp[d];if(!p)continue;var got=k.eatenRegIds(d);p.ids.forEach(function(id){var x=regById(id);if(x&&!got[id]&&!p.st[id])out.push({d:d,id:id,name:x.name})})}return out}
+var dl=function(d){return new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})};
+function weekHTML(){var k=K();if(!k)return "";var R=k.regs();if(!R.length)return "";var pd=pending(),mp=k.mp(),days=[],planned=false;
+ for(var i=1;i<=7;i++){var d=k.addDays(k.today(),i);days.push(d);if(mp[d]&&mp[d].ids.length)planned=true}
+ if(!wk)return '<div class="panel fai-wk"><div class="sec-h"><h3>Your usual meals</h3><button type="button" class="btn '+(pd.length||!planned?"":"ghost ")+'sm" data-faiwk>'+(pd.length?"Confirm "+pd.length:planned?"Change next week":"Set next week")+'</button></div><p class="muted small" style="margin:0">'+(pd.length?pd.length+" planned meal"+(pd.length===1?"":"s")+" to confirm.":planned?"Next week is set.":"Put your regular meals on the days you'll have them, then just confirm.")+'</p></div>';
+ var o='<div class="panel fai-wk"><div class="sec-h"><h3>Weekly check</h3><button type="button" class="linkbtn" data-faiwk>Close</button></div>';
+ if(pd.length)o+='<span class="label">Did you eat these?</span>'+pd.map(function(x){return '<label class="fai-did"><input type="checkbox" data-faidid="'+h(x.d+"|"+x.id)+'" checked><span><b>'+dl(x.d)+'</b> '+h(x.name)+'</span></label>'}).join("")+'<div class="row"><button type="button" class="btn sm" data-faiconf>Confirm ticked</button><button type="button" class="btn ghost sm" data-fainot>Unticked: didn\'t eat</button></div>';
+ o+='<span class="label">Next 7 days</span>'+R.map(function(x){return '<fieldset class="fai-plan"><legend>'+h(x.name)+' <small class="muted">'+slotName(x.slot)+'</small></legend><div class="fai-days">'+days.map(function(d){var on=planned?!!(mp[d]&&mp[d].ids.indexOf(x.id)>-1):true;return '<label><input type="checkbox" data-faiday="'+h(d+"|"+x.id)+'"'+(on?" checked":"")+'><span>'+new Date(d+"T12:00").toLocaleDateString("en-GB",{weekday:"short"})+'</span></label>'}).join("")+'</div></fieldset>'}).join("")+'<div class="row"><button type="button" class="btn sm" data-faiset>Confirm next week</button></div><p class="muted small" style="margin:0">Nothing counts as eaten until you confirm it.</p></div>';
+ return o}
+async function confirmPast(noRest){var k=K(),boxes=[].slice.call(document.querySelectorAll("[data-faidid]")),n=0;
+ for(var i=0;i<boxes.length;i++){var a=boxes[i].dataset.faidid.split("|"),d=a[0],id=a[1];if(k.eatenRegIds(d)[id])continue;if(boxes[i].checked){if(await k.eatReg(id,d,true))n++}else if(noRest)k.dayPlan(d).st[id]="skip"}
+ profChanged();toast(n+" meal"+(n===1?"":"s")+" confirmed");redraw()}
+function setWeek(){var k=K(),R=k.regs().map(function(x){return x.id}),by={};document.querySelectorAll("[data-faiday]").forEach(function(c){var a=c.dataset.faiday.split("|");by[a[0]]=by[a[0]]||[];if(c.checked)by[a[0]].push(a[1])});
+ Object.keys(by).forEach(function(d){var p=k.dayPlan(d);p.ids=p.ids.filter(function(id){return R.indexOf(id)<0}).concat(by[d])});
+ var mp=k.mp(),keys=Object.keys(mp).sort().slice(-30);Object.keys(mp).forEach(function(d){if(keys.indexOf(d)<0)delete mp[d]});
+ profChanged();wk=false;toast("Next week is set","Confirm each meal when you've had it");redraw()}
+
+/* ---- events ---- */
+function open(mode,extra){stopMic();st={mode:mode,text:"",items:[],miss:[],slot:K().slotNow(),done:false};for(var x in extra||{})st[x]=extra[x];redraw();show()}
+/* the diary hands a meal photo here; false means "just keep the photo with the meal" */
+function photo(ph,md){if(!aiOn()&&!demo())return false;var go=function(image){open("photo",{ph:ph,image:image});work()};
+ go(md&&md.url?String(md.url).split(",")[1]:null);return true}
+document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest||!K())return;var b;
+ if(t.closest("[data-faisay]")){open("say");return}
+ if(t.closest("[data-faix]")){stopMic();st=null;redraw();return}
+ if(t.closest("[data-faimic]")){mic();return}
+ if(t.closest("[data-faigo]")){stopMic();work();return}
+ if(t.closest("[data-faiyes]")){try{S.profile.aiFood=true;profChanged()}catch(x){}st.ask=false;work();return}
+ if(t.closest("[data-faioff]")){try{S.profile.aiFood=false;profChanged()}catch(x){}st.msg="Off. Say it now works on your phone only, and photos are just kept.";redraw();return}
+ if(b=t.closest("[data-faidel]")){st.items.splice(+b.dataset.faidel,1);if(!st.items.length){st.done=false;st.msg="Nothing left. Say it again."}redraw();return}
+ if(t.closest("[data-faisave]")){save();return}
+ if(t.closest("[data-faiwk]")){wk=!wk;redraw();return}
+ if(t.closest("[data-faiconf]")){confirmPast(false);return}
+ if(t.closest("[data-fainot]")){confirmPast(true);return}
+ if(t.closest("[data-faiset]")){setWeek();return}
+ if(t.closest("[data-faitoday]")){wk=true;showTab("diary");redraw();setTimeout(function(){var el=document.querySelector("#diaryBody .fai-wk");el&&el.scrollIntoView({block:"start"})},300)}});
+document.addEventListener("input",function(ev){var t=ev.target;if(!st||!t)return;if(t.id==="faiT")st.text=t.value});
+document.addEventListener("change",function(ev){var t=ev.target;if(!st||!t)return;if(t.id==="faiS")st.slot=t.value;else if(t.id==="faiR")st.reg=t.checked;else if(t.dataset&&t.dataset.faig!=null){var it=st.items[+t.dataset.faig],g=Math.round(+t.value);if(it&&g>0&&g<=3000)it.g=g;redraw()}});
+/* a one-line reminder on Today when usual meals are waiting */
+function today(){var home=document.getElementById("tab-today");if(!home||home.hidden||!K())return;var n=pending().length,el=document.getElementById("fai-today");
+ if(!n){el&&el.remove();return}if(!el){el=document.createElement("div");el.id="fai-today";el.className="fb-card f149keep";home.insertBefore(el,home.children[1]||null)}
+ var s='<div class="sec-h" style="margin:0"><span><b>'+n+'</b> usual meal'+(n===1?"":"s")+' to confirm</span><button type="button" class="btn sm" data-faitoday>Confirm</button></div>';if(el.dataset.s!==s){el.dataset.s=s;el.innerHTML=s}}
+setInterval(function(){try{today()}catch(x){}},3000);
+var css=document.createElement("style");css.textContent=".fd-add{grid-template-columns:repeat(4,minmax(0,1fr))!important}.fd-ai,.fai-wk{display:flex;flex-direction:column;gap:10px}.fai-mic{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:18px;border-radius:16px;border:1px solid var(--line);font-weight:700;font-size:17px}.fai-mic:focus-visible{outline:2px solid #E8DFC8}.fai-mic.on{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}.fd-ai textarea{width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;border-radius:12px;resize:none}.fai-ph{width:100%;max-height:180px;object-fit:cover;border-radius:14px}.fai-it{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}.fai-n{flex:1;min-width:0;display:flex;flex-direction:column}.fai-g{display:flex;align-items:center;gap:3px}.fai-g input{width:72px!important;min-width:0;padding:8px!important;text-align:right}.fai-ex{padding:8px 10px;border-radius:10px;border:1px dashed #E8DFC8}.fai-did{display:flex;gap:10px;align-items:center}.fai-plan{border:0;padding:0;margin:0;min-width:0}.fai-plan legend{padding:0;margin-bottom:4px;font-weight:700}.fai-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.fai-days label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;cursor:pointer}.fai-days input{width:22px;height:22px}";
+document.head.appendChild(css);
+return {html:html,weekHTML:weekHTML,photo:photo,pending:pending}})();
 
 /* FighterBase v44: always a way back, always a next step. */
 var N31=N31||false;
